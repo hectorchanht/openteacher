@@ -3,3 +3,4 @@
 # must-revalidate, so repeat visits revalidated the whole bundle).
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+  X-OT-Headers-Probe: astryx-wave
