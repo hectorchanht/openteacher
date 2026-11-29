@@ -1,6 +1,8 @@
-# Hashed build assets can never change under their URL — cache them
-# immutably for a year (fleet finding: Pages defaults them to 4h
-# must-revalidate, so repeat visits revalidated the whole bundle).
+# Hashed build assets can never change under their URL — they should cache
+# immutably for a year. NOTE: the Pages direct-upload deploy path does not
+# process _headers (verified 2026-11-29, probe header never appeared), so on
+# the live site this is carried by a dawnstudio.app zone response-header
+# transform rule scoped to openteacher.dawnstudio.app/assets/*; this file
+# keeps the intent in-repo for any git/wrangler deploy path.
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
-  X-OT-Headers-Probe: astryx-wave
