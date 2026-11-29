@@ -1,6 +1,7 @@
 <script>
   import { spring } from 'svelte/motion';
   import { fly } from 'svelte/transition';
+  import { Theme } from '@dawn-studio/astryx-svelte';
   import { store, save, T, reduced, dur } from './lib/state.svelte.js';
   import { STEPS, SUBJECTS } from './lib/data.js';
   import ProgressMap from './lib/ProgressMap.svelte';
@@ -41,6 +42,7 @@
   }
 </script>
 
+<Theme theme="dawn" mode="dark">
 <div class="wrap" id="top">
   <header class="utility">
     <a class="brand" href="#top" aria-label="OpenTeacher home">
@@ -105,3 +107,4 @@
     </div>
   </footer>
 </div>
+</Theme>

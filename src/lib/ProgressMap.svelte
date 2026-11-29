@@ -1,5 +1,6 @@
 <script>
   import { fly } from 'svelte/transition';
+  import { Card } from '@dawn-studio/astryx-svelte';
   import { store, T, dur } from './state.svelte.js';
   import { STEPS } from './data.js';
 
@@ -13,7 +14,7 @@
   );
 </script>
 
-<div class="mapbox" aria-label="Progress map">
+<Card padding={4.5} elevation="none" class="mapbox">
   <h2>{t.mapTitle}</h2>
   <div class="map">
     {#each store.steps as done, i}
@@ -44,4 +45,4 @@
     </div>
   </div>
   <p class="mapnote">{note}</p>
-</div>
+</Card>

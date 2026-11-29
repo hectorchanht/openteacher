@@ -1,0 +1,5 @@
+# Hashed build assets can never change under their URL — cache them
+# immutably for a year (fleet finding: Pages defaults them to 4h
+# must-revalidate, so repeat visits revalidated the whole bundle).
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

@@ -1,6 +1,7 @@
 <script>
   import { fly } from 'svelte/transition';
   import { spring } from 'svelte/motion';
+  import { Button } from '@dawn-studio/astryx-svelte';
   import { store, save, T, allSteps, shuffle, reduced, dur } from './state.svelte.js';
   import { BOSS } from './data.js';
   import OptionButton from './OptionButton.svelte';
@@ -81,10 +82,10 @@
     {:else if failScore !== null && !run}
       <div in:fly={{ y: 10, duration: dur(350) }}>
         <p class="state"><span class="score">{t.bossScore(failScore)}</span>{t.bossFail}</p>
-        <button type="button" class="bossbtn" onclick={startBoss}>{t.bossRetry}</button>
+        <Button variant="primary" size="lg" class="boss-cta" onclick={startBoss}>{t.bossRetry}</Button>
       </div>
     {:else if !run}
-      <button type="button" class="bossbtn" onclick={startBoss}>{t.bossStart}</button>
+      <Button variant="primary" size="lg" class="boss-cta" onclick={startBoss}>{t.bossStart}</Button>
     {:else}
       {#key run.pos}
         <div in:fly={{ x: 26, duration: dur(320) }}>

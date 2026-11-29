@@ -1,13 +1,14 @@
 :root{
-  --bg:#0a0a0b; --panel:#131315; --panel2:#17171a; --line:#26262b;
-  --text:#f5f2ee; --muted:#a8a29b; --accent:#e8590c; --accent-soft:#ff8a3d;
-  --good:#69b56b; --radius:16px;
+  /* Colour/geometry vars now live in astryx-scope.css as Astryx theme
+     tokens (the app's palette mapped into @dawn-studio/astryx-theme);
+     only the font stacks stay here — the scope's font tokens point back
+     at them. */
   --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","Noto Sans CJK TC",sans-serif;
   --serif:Georgia,"Times New Roman","Noto Serif TC","Noto Serif CJK TC",serif;
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.55}
+html{-webkit-text-size-adjust:100%;background:#0a0a0b} /* canvas = --color-background-body */
+body{margin:0;font-family:var(--sans);line-height:1.55}
 .wrap{max-width:720px;margin:0 auto;padding:0 20px}
 a{color:var(--accent-soft)}
 header.utility{min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:18px;border-bottom:1px solid var(--line)}
@@ -23,7 +24,7 @@ header.utility{min-height:64px;display:flex;align-items:center;justify-content:s
 .hero .promise{font-family:var(--serif);font-size:clamp(1.15rem,4.6vw,1.45rem);line-height:1.5;color:#e8e2d9;max-width:34em}
 .hero .measure{margin-top:14px;color:var(--muted);font-size:1rem;max-width:36em}
 .hero .measure strong{color:var(--accent-soft);font-weight:700}
-.mapbox{margin:30px 0 6px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.mapbox{margin:30px 0 6px} /* surface/border/radius/padding: Astryx Card */
 .mapbox h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);margin:0 0 14px}
 .map{display:flex;align-items:flex-start;gap:0;overflow-x:auto;padding-bottom:4px}
 .node{flex:0 0 auto;width:64px;text-align:center}
@@ -83,9 +84,10 @@ section.path>p.sub{color:var(--muted);margin:0 0 18px;max-width:36em}
 .feedback{margin-top:12px;font-size:.97rem;line-height:1.55;color:#e8e2d9;display:none}
 .feedback.show{display:block}
 .feedback .hintline{color:var(--muted)}
-.feedback button,.bossbtn{margin-top:10px;background:var(--accent);color:#fff;border:0;border-radius:999px;
+.feedback button{margin-top:10px;background:var(--accent);color:#fff;border:0;border-radius:999px;
   padding:10px 20px;font:700 .95rem var(--sans);cursor:pointer;min-height:44px}
 .feedback button.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+.boss-cta{margin-top:10px} /* Astryx Button (boss start / retry) */
 .boss{background:linear-gradient(180deg,#17130f,var(--panel));border:1px solid #3d2c1c;border-radius:var(--radius);padding:22px;margin:6px 0 18px}
 .boss h3{font-size:1.4rem;margin:.2em 0 .35em}
 .boss p{color:#e8e2d9;max-width:36em}
@@ -102,7 +104,7 @@ section.path>p.sub{color:var(--muted);margin:0 0 18px;max-width:36em}
 .freenote{color:var(--muted);font-size:.95rem;margin:26px 0 0}
 .reset{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit;padding:0}
 footer{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-block:26px 34px;border-top:1px solid var(--line);color:var(--muted);font-size:.875rem;margin-top:18px}
-footer p{margin:0}
+footer p{margin:0;font-size:inherit} /* inherit: the theme reset's p rule must not upsize footer text */
 footer .links{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
 .footer-legal{color:var(--muted);text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:2px}
 .back-top{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid var(--line);border-radius:999px;color:var(--text);flex:0 0 auto}

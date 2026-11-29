@@ -1,0 +1,55 @@
+/* OpenTeacher × Astryx scope — the app's brand mapped INTO the Dawn theme
+   tokens (fleet precedent: RealUFO --signal, PennyVest green). The Dawn
+   theme package (@dawn-studio/astryx-svelte/themes/dawn.css, built from
+   @dawn-studio/astryx-theme) stays the single token source; this file only
+   retargets token VALUES for OpenTeacher inside its own scope and aliases
+   the app's legacy var names onto the tokens, so app.css consumes tokens
+   everywhere without a redesign. OpenTeacher is dark-only by product
+   design, so values are the dark values, plain (no light-dark() split). */
+[data-astryx-theme='dawn'] {
+  /* Brand accent family — OpenTeacher sunrise orange (Dawn §8: one accent). */
+  --color-accent: #e8590c;
+  --color-on-accent: #ffffff;
+  --color-accent-muted: rgba(232, 89, 12, 0.16);
+  --color-text-accent: #ff8a3d;
+  --color-icon-accent: #ff8a3d;
+
+  /* Surfaces / text / border — the app's established palette, as tokens. */
+  --color-background-body: #0a0a0b;
+  --color-background-card: #131315;
+  --color-background-surface: #17171a;
+  --color-background-popover: #17171a;
+  --color-background-muted: #17171a;
+  --color-border: #26262b;
+  --color-border-emphasized: #3d3d44;
+  --color-text-primary: #f5f2ee;
+  --color-text-secondary: #a8a29b;
+  --color-success: #69b56b;
+  --color-success-muted: rgba(105, 181, 107, 0.15);
+
+  /* Type + shape — the app's stacks and geometry, as tokens. The theme's
+     reset layer restyles h1–h6/p inside the scope from these tokens, so
+     they are pinned to the app's pre-adoption rendering (weights, leading),
+     not the neutral defaults. */
+  --font-family-body: var(--sans);
+  --font-family-heading: var(--sans);
+  --text-body-leading: 1.55;
+  --text-heading-2-weight: 700;
+  --text-heading-2-leading: normal;
+  --text-heading-3-leading: normal;
+  --text-label-weight: 700;
+  --radius-container: 16px;
+  --radius-element: 999px; /* the app's CTA language is pills (bossbtn, move-pill) */
+
+  /* Legacy app vars → tokens (app.css consumes these names). */
+  --bg: var(--color-background-body);
+  --panel: var(--color-background-card);
+  --panel2: var(--color-background-surface);
+  --line: var(--color-border);
+  --text: var(--color-text-primary);
+  --muted: var(--color-text-secondary);
+  --accent: var(--color-accent);
+  --accent-soft: var(--color-text-accent);
+  --good: var(--color-success);
+  --radius: var(--radius-container);
+}
