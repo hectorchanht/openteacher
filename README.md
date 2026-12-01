@@ -26,4 +26,12 @@ Deployed == GitHub: everything needed to reproduce the deployed site is in this 
 
 Was a single-file static page (no build step). v2 carries its content, behaviour and chrome over exactly, and adds the Svelte animation/interaction layer.
 
-Doctrine: `~/workspace/openteacher/pedagogy-playbook-v1.md` (the constitution) — teach-back, spaced + mixed checks, honesty labels, level from the learner never from age, discovery first.
+Doctrine: [`docs/pedagogy/pedagogy-playbook-v1.md`](docs/pedagogy/pedagogy-playbook-v1.md) (the constitution; mirror of `~/workspace/openteacher/` on the VM) — teach-back, spaced + mixed checks, honesty labels, level from the learner never from age, discovery first. §11 adds the 五十三參 multi-teacher relay architecture, §12 the five 善知識 patterns as teach-back-ladder acceptance criteria, §13 + [`harvest-v1.md`](docs/pedagogy/harvest-v1.md) the Zen / chavruta / Montessori / Freire harvest through the concept gate.
+
+## Tests
+
+```bash
+npm test   # node:test, no extra deps
+```
+
+`test/ladder.test.mjs` checks the live path content (`src/lib/data.js`) against the playbook §12 acceptance criteria (`src/lib/ladder.js`), checks that the §12 table and the code criteria list match, and proves each automatic criterion fails on a deliberately broken fixture. `ladder.js` is not imported by the app, so the deployed bundle is unchanged.
