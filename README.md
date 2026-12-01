@@ -35,3 +35,5 @@ npm test   # node:test, no extra deps
 ```
 
 `test/ladder.test.mjs` checks the live path content (`src/lib/data.js`) against the playbook §12 acceptance criteria (`src/lib/ladder.js`), checks that the §12 table and the code criteria list match, and proves each automatic criterion fails on a deliberately broken fixture. `ladder.js` is not imported by the app, so the deployed bundle is unchanged.
+
+`test/progress.test.mjs` pins the saved-progress seam in `src/lib/state.svelte.js` (compiled with the Svelte compiler already in devDependencies and run against a fake `localStorage`): the v1 key and shape, corrupt or blocked storage falling back to a fresh start, one progress slot per step in `data.js`, plus en/zh parity of the UI copy and that every `t.<key>` a component reads exists.
