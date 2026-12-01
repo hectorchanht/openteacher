@@ -2,7 +2,7 @@
   import { spring } from 'svelte/motion';
   import { fly } from 'svelte/transition';
   import { Theme } from '@dawn-studio/astryx-svelte';
-  import { store, save, T, reduced, dur } from './lib/state.svelte.js';
+  import { store, save, T, reduced, dur, fitSteps } from './lib/state.svelte.js';
   import { STEPS, SUBJECTS } from './lib/data.js';
   import ProgressMap from './lib/ProgressMap.svelte';
   import StepCard from './lib/StepCard.svelte';
@@ -10,13 +10,14 @@
 
   const t = $derived(T());
 
-  // Six link segments in the progress map: seg j<5 joins step j→j+1,
-  // seg 5 joins step 6→boss. Each fill is a spring 0..1 (draws itself alight).
-  const segDone = (j) => (j < 5 ? store.steps[j] && store.steps[j + 1] : store.steps[5] && store.boss);
-  const fills = Array.from({ length: 6 }, (_, j) =>
+  // One link segment per step in the progress map: seg j<last joins step j→j+1,
+  // the last seg joins the final step→boss. Each fill is a spring 0..1 (draws itself alight).
+  const LAST = STEPS.length - 1;
+  const segDone = (j) => (j < LAST ? store.steps[j] && store.steps[j + 1] : store.steps[LAST] && store.boss);
+  const fills = Array.from({ length: STEPS.length }, (_, j) =>
     spring(segDone(j) ? 1 : 0, { stiffness: 0.13, damping: 0.72, precision: 0.002 })
   );
-  const fillVals = $state([0, 0, 0, 0, 0, 0]);
+  const fillVals = $state(STEPS.map(() => 0));
   fills.forEach((f, j) => f.subscribe((v) => (fillVals[j] = v)));
   $effect(() => {
     fills.forEach((f, j) => {
@@ -36,7 +37,7 @@
     }
   }
   function reset() {
-    store.steps = [false, false, false, false, false, false];
+    store.steps = fitSteps(null);
     store.boss = false;
     save();
   }

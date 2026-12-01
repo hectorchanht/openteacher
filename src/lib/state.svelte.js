@@ -1,14 +1,21 @@
-import { I18N } from './data.js';
+import { I18N, STEPS } from './data.js';
 
 // Same localStorage key + shape as v1, so existing students keep their progress.
 export const KEY = 'openteacher-v1-progress';
 
+// One slot per step in data.js. A saved array from a shorter (or longer) path is padded
+// with unlit slots (or trimmed), so adding a step never unlocks the boss early for a
+// returning student, and only a literal `true` counts as done.
+export function fitSteps(saved, n = STEPS.length) {
+  return Array.from({ length: n }, (_, i) => Array.isArray(saved) && saved[i] === true);
+}
+
 function load() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (s && s.steps) return { steps: s.steps, boss: !!s.boss, lang: s.lang || 'en' };
+    if (s && Array.isArray(s.steps)) return { steps: fitSteps(s.steps), boss: !!s.boss, lang: s.lang || 'en' };
   } catch (e) { /* fresh start */ }
-  return { steps: [false, false, false, false, false, false], boss: false, lang: 'en' };
+  return { steps: fitSteps(null), boss: false, lang: 'en' };
 }
 
 export const store = $state(load());

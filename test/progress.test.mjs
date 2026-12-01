@@ -65,6 +65,32 @@ test('v1-shaped saved progress loads as-is', async () => {
   assert.equal(s.T(), I18N.zh);
 });
 
+test('saved progress from a shorter path never unlocks the boss early (step added)', async () => {
+  // A returning student saved 6×true; the path now has one more step than they saw.
+  const s = await loadState(memStorage({ [V1_KEY]: JSON.stringify({ steps: STEPS.map(() => true), boss: false }) }));
+  const seven = s.fitSteps(s.store.steps, STEPS.length + 1);
+  assert.equal(seven.length, STEPS.length + 1);
+  assert.equal(seven.every(Boolean), false, 'the new step must start unlit');
+  // and a too-short saved array is padded on load, so allSteps() stays false
+  const short = await loadState(memStorage({ [V1_KEY]: JSON.stringify({ steps: STEPS.slice(1).map(() => true) }) }));
+  assert.equal(short.store.steps.length, STEPS.length);
+  assert.equal(short.allSteps(), false);
+});
+
+test('saved progress is trimmed to the path and only literal true counts as done', async () => {
+  const long = await loadState(memStorage({ [V1_KEY]: JSON.stringify({ steps: [...STEPS.map(() => true), true, true] }) }));
+  assert.equal(long.store.steps.length, STEPS.length);
+  const junk = await loadState(memStorage({ [V1_KEY]: JSON.stringify({ steps: ['yes', 1, null, true] }) }));
+  assert.deepEqual(junk.store.steps, STEPS.map((_, i) => i === 3));
+});
+
+test('App and ProgressMap derive the step count from STEPS, never a literal 6', () => {
+  for (const f of ['../src/App.svelte', '../src/lib/ProgressMap.svelte']) {
+    const src = readFileSync(new URL(f, import.meta.url), 'utf8');
+    assert.doesNotMatch(src, /\[\s*(false|0)\s*(,\s*(false|0)\s*){5}\]|length:\s*6\b|=== 6\b|fillVals\[5\]|steps\[5\]|j < 5/, `${f} hard-codes 6 steps`);
+  }
+});
+
 test('saved boss is coerced to a boolean; missing lang falls back to en', async () => {
   const s = await loadState(memStorage({ [V1_KEY]: JSON.stringify({ steps: STEPS.map(() => true), boss: 1 }) }));
   assert.equal(s.store.boss, true);
@@ -138,7 +164,7 @@ test('I18N: en and zh carry the same keys, each the same kind, none empty', () =
 
 test('I18N: map progress copy names the real step count', () => {
   // mapMid / mapReady say "6"; if STEPS grows, the copy (Hector's words) must be revisited with him.
-  assert.equal(STEPS.length, 6, 'step count changed: revisit mapMid/mapReady copy and the reset/segDone shape in App.svelte');
+  assert.equal(STEPS.length, 6, 'step count changed: revisit the mapMid/mapReady copy ("of 6") with Hector');
   assert.match(I18N.en.mapMid(3), /of 6/);
   assert.match(I18N.zh.mapMid(3), /\/ 6/);
 });

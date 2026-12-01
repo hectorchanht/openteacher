@@ -4,13 +4,13 @@
   import { store, T, dur } from './state.svelte.js';
   import { STEPS } from './data.js';
 
-  // The progress map: six step nodes + the boss node, joined by link segments
+  // The progress map: one node per step + the boss node, joined by link segments
   // whose accent fill is spring-driven (App owns the springs, passes values).
   let { fillVals } = $props();
   const t = $derived(T());
   const doneCount = $derived(store.steps.filter(Boolean).length);
   const note = $derived(
-    store.boss ? t.mapDone : doneCount === 6 ? t.mapReady : doneCount === 0 ? t.mapStart : t.mapMid(doneCount)
+    store.boss ? t.mapDone : doneCount === STEPS.length ? t.mapReady : doneCount === 0 ? t.mapStart : t.mapMid(doneCount)
   );
 </script>
 
@@ -32,8 +32,8 @@
         <div class="lbl">{STEPS[i].t[store.lang]}</div>
       </div>
     {/each}
-    <div class="link"><div class="link-fill" style="width:{fillVals[5] * 100}%"></div></div>
-    <div class="node boss {store.boss ? 'done' : ''} {store.boss || doneCount === 6 ? '' : 'locked'}">
+    <div class="link"><div class="link-fill" style="width:{fillVals[STEPS.length - 1] * 100}%"></div></div>
+    <div class="node boss {store.boss ? 'done' : ''} {store.boss || doneCount === STEPS.length ? '' : 'locked'}">
       <div class="dot">
         {#if store.boss}
           <span class="check-in" in:fly={{ y: 6, duration: dur(300), delay: dur(60) }}>✓</span>
