@@ -37,3 +37,17 @@ npm test   # node:test, no extra deps
 `test/ladder.test.mjs` checks the live path content (`src/lib/data.js`) against the playbook §12 acceptance criteria (`src/lib/ladder.js`), checks that the §12 table and the code criteria list match, and proves each automatic criterion fails on a deliberately broken fixture. `ladder.js` is not imported by the app, so the deployed bundle is unchanged.
 
 `test/progress.test.mjs` pins the saved-progress seam in `src/lib/state.svelte.js` (compiled with the Svelte compiler already in devDependencies and run against a fake `localStorage`): the v1 key and shape, corrupt or blocked storage falling back to a fresh start, one progress slot per step in `data.js`, plus en/zh parity of the UI copy and that every `t.<key>` a component reads exists.
+
+## Canon DB + Explorer (`/canon/`)
+
+The one OpenSchool canon DB (Hector 2026-11-21): every MD Muse generates for the school is a row in `public/canon/canon.json`, with truth labels, jurisdiction, sources and label damage kept **as fields**. Built only by `canon/ingest.mjs` from `canon/manifest.json` (+ `canon/queue.jsonl` for Space seeds) — never hand-edited.
+
+```bash
+node canon/ingest.mjs                     # rebuild + verify (exit 1 on any problem)
+node canon/ingest.mjs check               # verify committed DB vs sources; loose MD under canon/sources fails
+node canon/ingest.mjs add <f.md> --hall <hall> --kind <kind> --origin <origin>   # FUTURE RULE: an MD is done once added
+node canon/ingest.mjs seed <f.md> --hall <hall> --space <name>                   # SPACES ARE SEEDS
+node canon/ingest.mjs sweep <root> [--add]                                       # PAST SWEEP
+```
+
+`npm run build` runs `check` first, so a stale DB cannot deploy. The Canon Explorer (`canon/index.html` → `/canon/`) is a live query over that JSON: combinable facets (hall, label, jurisdiction, source type, topic, origin, date, link degree), shelf / timeline / link graph / charts / table / integrity views, full-text search. Known gaps live in the manifest's `missing` rows and show in the Explorer.

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canon Explorer — OpenSchool</title>
+<meta name="description" content="The OpenSchool canon database: every card, label, source and link, live and filterable.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0a0a0b">
+</head>
+<body data-astryx-theme="dawn">
+<header class="utility">
+  <a class="brand" href="/">OpenSchool <span class="hall">· 典藏 Canon Explorer</span></a>
+  <nav id="tabs" class="tabs" aria-label="views"></nav>
+</header>
+<div id="stats" class="stats" aria-live="polite"></div>
+<div class="layout">
+  <aside class="side">
+    <input id="q" type="search" placeholder="全文搜尋 Search everything" aria-label="Search">
+    <div class="row">
+      <label>由 <input id="from" type="date" aria-label="from date"></label>
+      <label>至 <input id="to" type="date" aria-label="to date"></label>
+    </div>
+    <div class="row">
+      <label>排序 <select id="sort" aria-label="sort">
+        <option value="hall">館 hall</option><option value="degree">最多連結 most connected</option>
+        <option value="created">日期 date</option><option value="title">標題 title</option><option value="sources">最多來源 most sources</option>
+      </select></label>
+      <label>連結 ≥ <input id="minDegree" type="number" min="0" inputmode="numeric" aria-label="minimum links"></label>
+    </div>
+    <button id="reset" type="button" class="reset">清除 Reset</button>
+    <div id="facets"></div>
+  </aside>
+  <main id="main" aria-busy="true"><div class="skel" aria-hidden="true"><i class="skel-title"></i><i></i><i></i><i></i><i></i><i></i></div></main>
+</div>
+<footer class="foot">OpenSchool canon DB · every view is a live query on <a href="./canon.json">canon.json</a> · Dawn Studio</footer>
+<script type="module" src="/src/canon/explorer.js"></script>
+</body>
+</html>

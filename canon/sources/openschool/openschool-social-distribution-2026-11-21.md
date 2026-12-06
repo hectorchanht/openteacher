@@ -1,0 +1,7 @@
+# OpenSchool Social Distribution — the path to the knowledge (Hector 2026-11-21 07:54 CST)
+
+Hector's ruling: OpenSchool must ship WITH its social media layer from the beginning. His reasoning (the AUSTRALIA RULE): "some knowledge that no one knows is useless — just like a graph: if you don't have the path to it, it's just a separate item, just nothing. Like Australia: if you don't have a boat or a flight, you cannot go to Australia — you cannot swim there." Knowledge without a path to people is an island. Distribution is not marketing after the fact; it is the path that makes the canon exist for anyone.
+
+Scope he set: Muse maintains/automates the OpenSchool social presence — Instagram, X, TikTok — text posts AND videos, modelled on the RealUFO pipeline ("you have to learn from that": the realufo.org social operation — scheduled posts, short video clips with watermark, cross-platform cadence). Content source: the canon itself (cards become posts; dissections become clips). Standing constraints: Hector's PUBLISH RULE applies (his OK before anything goes live on any channel; drafts verbatim until approved) and the report-and-fix loop (below) is wired into every channel.
+
+Paired doctrine (same message): the KILLER MACHINE = best CEO + best SEO + AI-generated content that is CURATED, backed by sources, and REPORTABLE — a user can flag "something is wrong" and Dawn reaches out and fixes it. That loop is THINK → DO → FIX → REPEAT operating in public — which is why that loop is the studio slogan (T-shirt ordered the same turn).

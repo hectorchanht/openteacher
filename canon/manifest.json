@@ -1,0 +1,208 @@
+{
+  "schema": 1,
+  "db": "public/canon/canon.json",
+  "note": "Every MD Muse generates for the school is a row here (Hector 2026-11-21 08:04 CST). Add with `node canon/ingest.mjs add <file> --hall <hall> --kind <kind> --origin <origin>`; never hand-edit the DB.",
+  "sources": [
+    {
+      "path": "canon/sources/opentriad/content-pack-v1.md",
+      "hall": "opentriad",
+      "kind": "content-pack",
+      "origin": "founding-night-2026-11-21",
+      "created": "2026-11-21",
+      "expect_cards": 52,
+      "vm_path": "~/workspace/opentriad/content-pack-v1.md",
+      "copy_note": "mac32 mirror (~/openteacher/source, 2026-11-30); label chips stripped in this copy"
+    },
+    {
+      "path": "canon/sources/opentriad/content-pack-v2.md",
+      "hall": "opentriad",
+      "kind": "content-pack",
+      "origin": "founding-night-2026-11-21",
+      "created": "2026-11-21",
+      "expect_cards": 17,
+      "vm_path": "~/workspace/opentriad/content-pack-v2.md",
+      "copy_note": "mac32 mirror (~/openteacher/source, 2026-11-30); label chips stripped in this copy"
+    },
+    {
+      "path": "canon/sources/openpaper/content-pack-v1.md",
+      "hall": "openpaper",
+      "kind": "content-pack",
+      "origin": "founding-night-2026-11-21",
+      "created": "2026-11-21",
+      "expect_cards": 8,
+      "vm_path": "~/workspace/openpaper/content-pack-v1.md",
+      "copy_note": "mac32 mirror (~/openteacher/source, 2026-11-30)"
+    },
+    {
+      "path": "canon/sources/openlaw/content-pack-v1.md",
+      "hall": "openlaw",
+      "kind": "content-pack",
+      "origin": "founding-night-2026-11-21",
+      "created": "2026-11-21",
+      "expect_cards": 8,
+      "vm_path": "~/workspace/openlaw/content-pack-v1.md",
+      "copy_note": "mac32 mirror (~/openteacher/source, 2026-11-30); label chips stripped in this copy"
+    },
+    {
+      "path": "canon/sources/openhealth/content-pack-v1.md",
+      "hall": "openhealth",
+      "kind": "content-pack",
+      "origin": "founding-night-2026-11-21",
+      "created": "2026-11-21",
+      "expect_cards": 8,
+      "vm_path": "~/workspace/openhealth/content-pack-v1.md",
+      "copy_note": "mac32 mirror (~/openteacher/source, 2026-11-30); label chips stripped in this copy"
+    },
+    {
+      "path": "canon/sources/openbible/content-pack-v1.md",
+      "hall": "openbible",
+      "kind": "content-pack",
+      "origin": "founding-night-2026-11-21",
+      "created": "2026-11-21",
+      "expect_cards": 10,
+      "vm_path": "~/workspace/openbible/content-pack-v1.md",
+      "copy_note": "mac32 mirror (~/openteacher/source, 2026-11-30); label chips stripped in this copy"
+    },
+    {
+      "path": "canon/sources/openinsurance/content-pack-v1.md",
+      "hall": "openinsurance",
+      "kind": "content-pack",
+      "origin": "founding-night-2026-11-21",
+      "created": "2026-11-21",
+      "expect_cards": 8,
+      "vm_path": "~/workspace/openinsurance/content-pack-v1.md",
+      "copy_note": "mac32 mirror (~/openteacher/source, 2026-11-30); label chips stripped in this copy"
+    },
+    {
+      "path": "docs/pedagogy/pedagogy-playbook-v1.md",
+      "hall": "openteacher",
+      "kind": "system-canon",
+      "origin": "founding-night-2026-11-21",
+      "created": "2026-11-21",
+      "vm_path": "~/workspace/openteacher/pedagogy-playbook-v1.md",
+      "copy_note": "repo mirror incl. Hector's 07:46 rulings and §11–13 (2026-12-01)"
+    },
+    {
+      "path": "docs/pedagogy/harvest-v1.md",
+      "hall": "openteacher",
+      "kind": "research",
+      "origin": "openteacher-2026-12-01",
+      "created": "2026-12-01",
+      "vm_path": "~/workspace/openteacher/harvest-v1.md"
+    },
+    {
+      "path": "canon/sources/openteacher/openteacher-idea-2026-11-21.md",
+      "hall": "openteacher",
+      "kind": "founding",
+      "origin": "founding-night-2026-11-21",
+      "created": "2026-11-21",
+      "vm_path": "~/workspace/openteacher-idea-2026-11-21.md"
+    },
+    {
+      "path": "canon/sources/dawn/Dawn-Design.md",
+      "hall": "dawn",
+      "kind": "system-canon",
+      "origin": "dawn-design-2026-11-20",
+      "created": "2026-11-20",
+      "vm_path": "~/workspace/Dawn-Design.md",
+      "copy_note": "mac32 mirror (~/openteacher/source, 2026-11-30)"
+    },
+    {
+      "path": "canon/sources/opentriad/opentriad-idea-2026-11-21.md",
+      "hall": "opentriad",
+      "kind": "founding",
+      "origin": "founding-night-2026-11-21",
+      "created": "2026-11-21",
+      "vm_path": "~/workspace/opentriad-idea-2026-11-21.md"
+    },
+    {
+      "path": "canon/sources/openpaper/openpaper-idea-2026-11-21.md",
+      "hall": "openpaper",
+      "kind": "founding",
+      "origin": "founding-night-2026-11-21",
+      "created": "2026-11-21",
+      "vm_path": "~/workspace/openpaper-idea-2026-11-21.md"
+    },
+    {
+      "path": "canon/sources/openlaw/openlaw-idea-2026-11-21.md",
+      "hall": "openlaw",
+      "kind": "founding",
+      "origin": "founding-night-2026-11-21",
+      "created": "2026-11-21",
+      "vm_path": "~/workspace/openlaw-idea-2026-11-21.md"
+    },
+    {
+      "path": "canon/sources/openhealth/openhealth-idea-2026-11-21.md",
+      "hall": "openhealth",
+      "kind": "founding",
+      "origin": "founding-night-2026-11-21",
+      "created": "2026-11-21",
+      "vm_path": "~/workspace/openhealth-idea-2026-11-21.md"
+    },
+    {
+      "path": "canon/sources/openbible/openbible-idea-2026-11-21.md",
+      "hall": "openbible",
+      "kind": "founding",
+      "origin": "founding-night-2026-11-21",
+      "created": "2026-11-21",
+      "vm_path": "~/workspace/openbible-idea-2026-11-21.md"
+    },
+    {
+      "path": "canon/sources/opensecret/opensecret-idea-2026-11-21.md",
+      "hall": "opensecret",
+      "kind": "founding",
+      "origin": "founding-night-2026-11-21",
+      "created": "2026-11-21",
+      "vm_path": "~/workspace/opensecret-idea-2026-11-21.md"
+    },
+    {
+      "path": "canon/sources/openschool/openschool-hub-2026-11-21.md",
+      "hall": "openschool",
+      "kind": "founding",
+      "origin": "founding-night-2026-11-21",
+      "created": "2026-11-21",
+      "vm_path": "~/workspace/openschool-hub-2026-11-21.md"
+    },
+    {
+      "path": "canon/sources/openschool/openschool-social-distribution-2026-11-21.md",
+      "hall": "openschool",
+      "kind": "founding",
+      "origin": "founding-night-2026-11-21",
+      "created": "2026-11-21",
+      "vm_path": "~/workspace/openschool-social-distribution-2026-11-21.md"
+    }
+  ],
+  "missing": [
+    {
+      "vm_path": "~/workspace/opentriad/media-explore-v1.md",
+      "hall": "opentriad",
+      "kind": "media",
+      "why": "seed file, VM only — not mirrored to the Mac (VM door 127.0.0.1:2223 closed 2026-12-06)"
+    },
+    {
+      "vm_path": "~/workspace/openinsurance/trap-cards-v1.md",
+      "hall": "openinsurance",
+      "kind": "content-pack",
+      "expect_cards": 3,
+      "why": "seed file, VM only — not mirrored to the Mac (VM door 127.0.0.1:2223 closed 2026-12-06)"
+    },
+    {
+      "vm_path": "~/workspace/openinsurance-idea-2026-11-21.md",
+      "hall": "openinsurance",
+      "kind": "founding",
+      "why": "held back: Mac mirror exists (dawn-vault workspace-root, md5 d6610ac29027a35f3fd02cafce18d8a5) but it carries Hector’s personal financial story; this repo and canon.json are public, so it enters only on his explicit OK"
+    },
+    {
+      "vm_path": "~/workspace/opensecret/dragon-dossier-v1.md",
+      "hall": "opensecret",
+      "kind": "dossier",
+      "why": "seed file, VM only — not mirrored to the Mac (VM door 127.0.0.1:2223 closed 2026-12-06)"
+    },
+    {
+      "vm_path": "~/workspace/**/*.md",
+      "hall": "*",
+      "kind": "past-sweep",
+      "why": "PAST SWEEP: the Mac mirror (~/dawn-vault/Dawn Knowledge Base, 603 MD incl. memory/ and board-drop/) is NOT ingested here: this DB ships in a public repo and site, and those files include private memory. Needs a private canon store or Hector’s per-folder OK. Tool ready: `node canon/ingest.mjs sweep <root>` lists what is missing; `--add` ingests."
+    }
+  ]
+}
