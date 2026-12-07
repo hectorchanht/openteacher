@@ -170,6 +170,14 @@
       "origin": "founding-night-2026-11-21",
       "created": "2026-11-21",
       "vm_path": "~/workspace/openschool-social-distribution-2026-11-21.md"
+    },
+    {
+      "path": "canon/sources/openinsurance/SUPERSEDED-BY-openinsurance-dissections.md",
+      "hall": "openinsurance",
+      "kind": "pointer",
+      "origin": "openinsurance-step3",
+      "created": "2026-12-07",
+      "vm_path": null
     }
   ],
   "missing": [
