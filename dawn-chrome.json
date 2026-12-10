@@ -1,0 +1,25 @@
+{
+  "$schema-note": "Props for the shared Dawn chrome on openteacher.dawnstudio.app. Component (one source for every Dawn surface): https://dawnstudio.app/lib/dawn-chrome/v1/dawn-chrome.mjs. src/App.svelte carries the header + footer regions (Svelte keeps them verbatim, so {expressions} and onclick work); index.html carries the style region. Edit props here, then: npm run chrome:sync",
+  "site": "openteacher.dawnstudio.app",
+  "brand": { "name": "OpenTeacher", "href": "#top", "html": "<img src=\"/icon-192.png\" alt=\"\" width=\"32\" height=\"32\"><span>OpenTeacher</span> <span class=\"hall\">{t.hall}</span>" },
+  "accent": "var(--accent)",
+  "line": "var(--line)",
+  "maxWidth": "none",
+  "inset": "0",
+  "header": {
+    "actions": "<div class=\"lang-switch\" role=\"group\" aria-label=\"Language\"><button type=\"button\" aria-pressed={store.lang === 'en'} onclick={() => setLang('en')}>EN</button><button type=\"button\" aria-pressed={store.lang === 'zh'} onclick={() => setLang('zh')}>繁中</button></div>"
+  },
+  "footer": {
+    "tagline": "<strong>OpenTeacher</strong> · {t.footStudio}",
+    "links": [
+      { "href": "/canon/", "label": "Canon" },
+      { "href": "#top", "label": "Back to top" }
+    ]
+  },
+  "allowInnerHeaders": true,
+  "pages": [
+    { "path": "index.html", "parts": ["style"] },
+    { "path": "src/App.svelte", "parts": ["header", "footer"], "adopt": { "header": "<header class=\"utility\"[^>]*>" } },
+    { "path": "canon/index.html", "override": { "header": false, "footer": { "tagline": "<strong>OpenTeacher</strong> · OpenSchool canon DB · every view is a live query on <a href=\"./canon.json\">canon.json</a>", "links": [ { "href": "/", "label": "OpenTeacher" } ] } } }
+  ]
+}

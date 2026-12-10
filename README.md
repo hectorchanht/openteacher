@@ -51,3 +51,7 @@ node canon/ingest.mjs sweep <root> [--add]                                      
 ```
 
 `npm run build` runs `check` first, so a stale DB cannot deploy. The Canon Explorer (`canon/index.html` → `/canon/`) is a live query over that JSON: combinable facets (hall, label, jurisdiction, source type, topic, origin, date, link degree), shelf / timeline / link graph / charts / table / integrity views, full-text search. Known gaps live in the manifest's `missing` rows and show in the Explorer.
+
+## Chrome (shared Dawn component)
+
+The header and footer come from the ONE shared Dawn chrome component, https://dawnstudio.app/lib/dawn-chrome/v1/dawn-chrome.mjs (source: hectorchanht/dawn-studio `lib/dawn-chrome/v1`). This repo keeps only its props in `dawn-chrome.json`: `src/App.svelte` carries the generated header + footer regions (Svelte keeps them verbatim, so `{t.hall}` and the language buttons' `onclick` work), `index.html` the style region, `canon/index.html` the footer. Never hand-edit a `<!--dawn-chrome:…-->` region: edit the props and run `npm run chrome:sync`. `npm run build` runs `node scripts/dawn-chrome.mjs check` first (it fetches the current component), so drift or a canon change not yet synced cannot deploy.

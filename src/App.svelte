@@ -45,16 +45,14 @@
 
 <Theme theme="dawn" mode="dark">
 <div class="wrap" id="top">
-  <header class="utility">
-    <a class="brand" href="#top" aria-label="OpenTeacher home">
-      <img src="/icon-192.png" alt="OpenTeacher logo" width="40" height="40">
-      <span>OpenTeacher</span> <span class="hall">{t.hall}</span>
-    </a>
-    <div class="lang-switch" role="group" aria-label="Language">
-      <button type="button" aria-pressed={store.lang === 'en'} onclick={() => setLang('en')}>EN</button>
-      <button type="button" aria-pressed={store.lang === 'zh'} onclick={() => setLang('zh')}>繁中</button>
-    </div>
-  </header>
+  <!--dawn-chrome:header-->
+<header class="dawn-header" data-dawn-chrome="header" style="--dawn-accent:var(--accent);--dawn-max:none;--dawn-pad:0;--dawn-line:var(--line)">
+  <div class="dawn-header__inner">
+    <a class="dawn-header__brand" href="#top" aria-label="OpenTeacher home"><img src="/icon-192.png" alt="" width="32" height="32"><span>OpenTeacher</span> <span class="hall">{t.hall}</span></a>
+    <div class="dawn-header__actions"><div class="lang-switch" role="group" aria-label="Language"><button type="button" aria-pressed={store.lang === 'en'} onclick={() => setLang('en')}>EN</button><button type="button" aria-pressed={store.lang === 'zh'} onclick={() => setLang('zh')}>繁中</button></div></div>
+  </div>
+</header>
+<!--/dawn-chrome:header-->
 
   <div class="hero">
     <img class="mark" src="/icon-192.png" alt="OpenTeacher mark — Dawn sun over an open book">
@@ -96,16 +94,15 @@
   <p class="freenote"><span>{t.foot1}</span>
     · <button class="reset" type="button" onclick={reset}>{t.reset}</button></p>
 
-  <footer>
-    <p>{t.footStudio}</p>
-    <div class="links">
-      <a class="footer-legal" href="https://dawnstudio.app/examples">Examples</a>
-      <a class="footer-legal" href="https://dawnstudio.app/changelog">Changelog</a>
-      <a class="footer-legal" href="https://dawnstudio.app/blog">Blog</a>
-      <a class="footer-legal" href="https://dawnstudio.app/canon">Canon</a>
-      <a class="footer-legal" href="https://dawnstudio.app/privacy.html">Privacy</a>
-      <a class="back-top" href="#top" aria-label="Back to top"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M3.5 7 8 2.5 12.5 7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr-only">Back to top</span></a>
-    </div>
-  </footer>
+  <!--dawn-chrome:footer-->
+<footer class="dawn-footer" data-dawn-chrome="footer" style="--dawn-accent:var(--accent);--dawn-max:none;--dawn-pad:0;--dawn-line:var(--line)">
+  <div class="dawn-footer__inner">
+    <p class="dawn-footer__product"><strong>OpenTeacher</strong> · {t.footStudio}</p>
+    <nav class="dawn-footer__links" aria-label="OpenTeacher"><a href="/canon/">Canon</a><a href="#top">Back to top</a></nav>
+    <nav class="dawn-footer__fleet" aria-label="Dawn Studio"><a href="https://dawnstudio.app/">Dawn Studio</a><a href="https://dawnstudio.app/apps">Apps</a><a href="https://dawnstudio.app/games">Games</a><a href="https://dawnstudio.app/open">Open Series</a><a href="https://dawnstudio.app/blog">Blog</a><a href="https://dawnstudio.app/changelog">Changelog</a><a href="https://dawnstudio.app/privacy">Privacy</a></nav>
+    <p class="dawn-footer__legal">© 2026 Dawn Studio · Built in the open by one human + AI</p>
+  </div>
+</footer>
+<!--/dawn-chrome:footer-->
 </div>
 </Theme>
