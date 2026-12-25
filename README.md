@@ -20,6 +20,7 @@ Deployed == GitHub: everything needed to reproduce the deployed site is in this 
 - **The first path — "The OpenTeacher Way"**: the six Dawn teaching rules from the pedagogy playbook, each as a short teach card followed by a check. Wrong answers get a hint and a retry — never a punishment. Checks carry the affordance treatment: a "Your move — tap one answer" pill, A/B/C/D letter chips, press states, and a "Needs your answer" marker until answered.
 - **Boss gate**: a mixed 3-question check drawn from all six steps (interleaved teach-back). One shot each; clear all three or retry until you do — the gate visibly opens (spring animation) when you clear it. Failure is part of the design.
 - **Progress map** persisted in `localStorage` (same key/shape as v1 — progress carries over); bilingual EN / 繁中 toggle. Map nodes light up with spring motion; all animation collapses to instant under `prefers-reduced-motion`.
+- **Teach-back path — OpenDeFi**: every OpenDeFi lesson as a card with its truth label, check date, sources and a link to read it; then the learner explains it in their own words. See "Teach-back paths" below.
 - **Subjects coming, honestly labelled**: Bible (OpenBible), Law (OpenLaw), Health (OpenHealth), Papers, Buddha, Earth.
 
 ## v1
@@ -27,6 +28,16 @@ Deployed == GitHub: everything needed to reproduce the deployed site is in this 
 Was a single-file static page (no build step). v2 carries its content, behaviour and chrome over exactly, and adds the Svelte animation/interaction layer.
 
 Doctrine: [`docs/pedagogy/pedagogy-playbook-v1.md`](docs/pedagogy/pedagogy-playbook-v1.md) (the constitution; mirror of `~/workspace/openteacher/` on the VM) — teach-back, spaced + mixed checks, honesty labels, level from the learner never from age, discovery first. §11 adds the 五十三參 multi-teacher relay architecture, §12 the five 善知識 patterns as teach-back-ladder acceptance criteria, §13 + [`harvest-v1.md`](docs/pedagogy/harvest-v1.md) the Zen / chavruta / Montessori / Freire harvest through the concept gate.
+
+## Teach-back paths (lessons another Dawn product owns)
+
+`src/lib/teachback.js` reads https://opendefi.dawnstudio.app/lessons.json (format `opendefi.lessons/v1`) in the browser when the learner opens the path, never at build time, so a new OpenDeFi lesson appears with no deploy here. OpenDeFi owns every title, label, date and source; none is copied into this repo or into storage. The agreed contract is in OpenDeFi's `GRILLING.md`, "Q4a format fit".
+
+- Needed fields: `format` and, per lesson, `id`, `url`, `title.en`, `title.zh`, `label`, `checked`, `sources[].url`, `sources[].title`. Any other field is ignored. If one of these changes, or the file cannot load, the path says so and links to OpenDeFi.
+- Deep link: `https://openteacher.dawnstudio.app/#path=opendefi&lesson=<id>`. An unknown id opens the path and says the lesson was not found.
+- Progress is saved by lesson id in this browser (`openteacher-v1-teachback`), apart from the first path's key. "Reset my progress" drops the claims and keeps the learner's words.
+- Finishing a card is the learner's own claim and is labelled so. It does not award ladder rung 2, which needs a judge.
+- Another product joins with one entry in `PATHS` and one `<TeachBack id="…">` in `App.svelte`.
 
 ## Tests
 
@@ -37,6 +48,8 @@ npm test   # node:test, no extra deps
 `test/ladder.test.mjs` checks the live path content (`src/lib/data.js`) against the playbook §12 acceptance criteria (`src/lib/ladder.js`), checks that the §12 table and the code criteria list match, and proves each automatic criterion fails on a deliberately broken fixture. `ladder.js` is not imported by the app, so the deployed bundle is unchanged.
 
 `test/progress.test.mjs` pins the saved-progress seam in `src/lib/state.svelte.js` (compiled with the Svelte compiler already in devDependencies and run against a fake `localStorage`): the v1 key and shape, corrupt or blocked storage falling back to a fresh start, one progress slot per step in `data.js`, plus en/zh parity of the UI copy and that every `t.<key>` a component reads exists.
+
+`test/teachback.test.mjs` pins the teach-back reader, its deep link, its saved progress and the rendered card. With `TEACHBACK_LIVE=1` it also reads the real files; `.github/workflows/teachback-contract.yml` does that daily and turns red on drift, outside the deploy gate.
 
 ## Canon DB + Explorer (`/canon/`)
 

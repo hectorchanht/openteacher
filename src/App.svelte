@@ -7,8 +7,10 @@
   import ProgressMap from './lib/ProgressMap.svelte';
   import StepCard from './lib/StepCard.svelte';
   import BossGate from './lib/BossGate.svelte';
+  import TeachBack from './lib/TeachBack.svelte';
 
   const t = $derived(T());
+  let teachBack;
 
   // One link segment per step in the progress map: seg j<last joins step j→j+1,
   // the last seg joins the final step→boss. Each fill is a spring 0..1 (draws itself alight).
@@ -40,6 +42,7 @@
     store.steps = fitSteps(null);
     store.boss = false;
     save();
+    teachBack.dropClaims();
   }
 </script>
 
@@ -79,6 +82,8 @@
       <BossGate />
     {/key}
   </section>
+
+  <TeachBack id="opendefi" bind:this={teachBack} />
 
   <section class="subjects">
     <h2>{t.subjTitle}</h2>

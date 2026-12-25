@@ -1,0 +1,25 @@
+name: teachback-contract
+# The teach-back path reads other Dawn products' lesson files live. This run reads the real files with the
+# page's own reader (src/lib/teachback.js) and turns red when a format drifts. Kept out of the deploy gate:
+# another site being down must not stop OpenTeacher from shipping.
+on:
+  schedule:
+    - cron: '20 6 * * *'
+  workflow_dispatch:
+  push:
+    paths: ['src/lib/teachback.js', 'test/teachback.test.mjs', '.github/workflows/teachback-contract.yml']
+permissions:
+  contents: read
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - run: npm ci
+      - run: node --test test/teachback.test.mjs
+        env:
+          TEACHBACK_LIVE: '1'

@@ -158,3 +158,42 @@ footer .links{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
 }
+
+/* ---- Teach-back path (lessons read live from another Dawn product) ---- */
+.teachback{scroll-margin-top:12px;margin-top:22px}
+.tb-list{list-style:none;margin:0 0 18px;padding:0;border-top:1px solid var(--line)}
+.tb-item{border-bottom:1px solid var(--line);scroll-margin-top:12px}
+.tb-item h3{margin:0;font-size:1.05rem;line-height:1.4}
+.tb-row{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:14px 0;border:0;background:none;
+  color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.tb-row:hover .tb-title{color:var(--accent-soft)}
+.tb-row:focus-visible,.tb-body a:focus-visible,.tb-actions a:focus-visible{outline:2px solid var(--accent-soft);outline-offset:3px;border-radius:4px}
+.tb-row:focus-visible{outline-offset:-1px}
+.tb-title{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.tb-mark{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;
+  border:1.5px solid var(--good);color:var(--good);background:#16241a}
+.tb-chev{flex:0 0 auto;color:var(--muted);transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+.tb-item.open .tb-chev{transform:rotate(180deg)}
+.tb-body{padding:6px 0 24px}
+.tb-body p{margin:0 0 12px;max-width:36em}
+.tb-body .tb-prov,.tb-body .tb-note{color:var(--muted);font-size:.9rem}
+.tb-read{display:inline-block;padding:6px 0;font-weight:700;text-underline-offset:3px}
+.tb-body .tb-task{margin-top:16px;font-family:var(--serif);font-size:1.13rem;line-height:1.6;color:#ece7de}
+.tb-words textarea{display:block;width:100%;min-height:112px;resize:vertical;margin:0 0 8px;padding:12px 14px;border-radius:12px;
+  border:1px solid #3d3d44;background:var(--panel2);color:var(--text);caret-color:var(--accent-soft);font:500 1rem/1.55 var(--sans)}
+.tb-words textarea::placeholder{color:var(--muted);opacity:1}
+.tb-words textarea:focus-visible{outline:2px solid var(--accent-soft);outline-offset:1px}
+.tb-claim p{margin-top:14px;color:#e8e2d9}
+.tb-claim strong{color:var(--good)}
+.tb-body .reset{min-height:44px}
+.tb-body .tb-src-h{margin:22px 0 4px;font-weight:700;font-size:.9rem}
+.tb-src{margin:0;padding:0;list-style:none;font-size:.95rem}
+.tb-src a{display:inline-block;padding:6px 0;text-underline-offset:3px;overflow-wrap:anywhere}
+.teachback .tb-count{color:var(--muted);margin:0 0 12px;font-variant-numeric:tabular-nums}
+.tb-missing,.tb-error p{max-width:36em;margin:0 0 14px}
+.tb-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}
+.tb-actions a{padding:10px 0;text-underline-offset:3px}
+.tb-skel{display:flex;align-items:center;min-height:56px}
+.tb-skel span{height:16px;border-radius:6px;background:var(--line);animation:tbpulse 1.4s ease-in-out infinite}
+@keyframes tbpulse{0%,100%{opacity:1}50%{opacity:.45}}
+@media (prefers-reduced-motion: reduce){.tb-skel span{animation:none !important}}
