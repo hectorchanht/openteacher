@@ -61,7 +61,8 @@ jobs:
       - name: Live == this build
         if: env.PROD == 'true'
         run: |
-          for i in 1 2 3 4 5 6; do node .github/deploy/live-check.mjs "$OUT" "$ORIGIN" && exit 0; echo "try $i: live is not this build yet; waiting 20 s"; sleep 20; done; exit 1
+          # Pages can take more than 2 min to serve a new build (2026-12-26: 3 min), so wait up to 6.
+          for i in $(seq 18); do node .github/deploy/live-check.mjs "$OUT" "$ORIGIN" && exit 0; echo "try $i: live is not this build yet; waiting 20 s"; sleep 20; done; exit 1
       - name: Roll production back
         if: failure() && env.PROD == 'true' && env.PREV_ID != ''
         run: |
