@@ -4,7 +4,7 @@
   let { letter, text, picked = '', disabled = false, onclick } = $props();
 </script>
 
-<button type="button" class="opt {picked}" {disabled} {onclick}>
+<button type="button" class="btn opt {picked}" {disabled} {onclick}>
   <span class="opt-letter">{letter}</span>
   <span class="opt-text">{text}</span>
   <span class="opt-ring" aria-hidden="true"></span>
