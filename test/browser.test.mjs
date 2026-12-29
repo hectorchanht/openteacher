@@ -5,7 +5,7 @@
 //
 // No dependency: headless Chrome is driven over its DevTools socket with Node's own WebSocket.
 // Chrome: $CHROME_PATH, or an installed Google Chrome / Chromium (GitHub's ubuntu runner has one). Without
-// one the file is SKIPPED, not passed. The network is closed: only the local server resolves, the lesson
+// one these tests are SKIPPED on a laptop and RED on CI. The network is closed: only the local server resolves, the lesson
 // file is answered here, and no analytics event leaves the machine.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -158,6 +158,10 @@ async function playBoss(p, right) {
     await p.tap(option('.bossbody', q.opts[right(n) ? q.ans : wrongOf(q)].en), `boss question ${n}`);
   }
 }
+
+test('on CI a missing Chrome is red: the deploy gate must not lose these tests in silence', { skip: !process.env.CI && 'CI only' }, () => {
+  assert.ok(CHROME, 'no Chrome on this runner: install one or set CHROME_PATH');
+});
 
 test('build: both pages, the canon DB and every file they load are in dist, with no source path left', () => {
   for (const f of ['index.html', 'canon/index.html', 'canon/canon.json', '_headers', 'robots.txt', 'sitemap.xml', 'og.png']) assert.ok(fs.existsSync(path.join(DIST, f)), f);
