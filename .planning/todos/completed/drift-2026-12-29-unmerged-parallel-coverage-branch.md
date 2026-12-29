@@ -14,3 +14,7 @@ Two lines of sessions tested the same modules twice. The local branch of the sam
 ## Suggested fix
 
 Port what main lacks (analytics test, the add-before-verify pin, the `----` rule pin), then retire the branch as superseded.
+
+## Closed 2026-12-29
+
+Both coverage lines are merged (d35dc18); nothing test-related is left only on `origin/coverage-burn-2026-12-28-teachback-handlers`. See `.planning/audits/coverage-2026-12-29.md`.
