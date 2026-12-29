@@ -130,7 +130,7 @@ test('step card: unlit step asks for a move with every option enabled', () => {
   STEPS.forEach((step, idx) => {
     const h = html(StepCard, { step, idx });
     assert.ok(h.includes(esc(step.q.en)), `step ${idx + 1}: question missing`);
-    assert.equal(count(h, /class="opt[ "]/g), step.opts.length, `step ${idx + 1}: one button per option`);
+    assert.equal(count(h, /<button[^>]*class="(?:[^"]*\s)?opt[\s"]/g), step.opts.length, `step ${idx + 1}: one button per option`);
     assert.equal(count(h, /<button[^>]*\bdisabled\b/g), 0, `step ${idx + 1}: no option disabled before a move`);
     assert.ok(h.includes(esc(I18N.en.notYet)));
     assert.match(h, /class="needs "/, 'needs-your-answer marker visible');
