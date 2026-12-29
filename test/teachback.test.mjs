@@ -113,6 +113,29 @@ test('progress: unreadable data is never overwritten, blocked storage never thro
   assert.deepEqual(parseSaved(null), { v: 1, paths: {} });
 });
 
+test('progress: two open tabs do not erase each other\'s words', { todo: 'BUG: teachback.js openProgress() reads storage once and save() writes its whole copy back, so the last tab to save deletes what the other tab saved' }, () => {
+  const ls = memory();
+  const a = openProgress(ls), b = openProgress(ls);
+  a.set('opendefi', 'alpha', { words: 'long explanation' });
+  b.set('opendefi', 'beta-2', { claimed: true });
+  assert.equal(openProgress(ls).entry('opendefi', 'alpha').words, 'long explanation');
+});
+
+test('load: a connection lost half way through the file is a network failure, not a format change', { todo: 'BUG: teachback.js loadLessons() reports any r.json() rejection as "format", so a dropped or timed-out download tells the learner OpenDeFi changed its lesson file' }, async () => {
+  const cut = () => new Response(new ReadableStream({
+    start(c) { c.enqueue(new TextEncoder().encode('{"format":')); },
+    pull(c) { c.error(new TypeError('network error')); },
+  }));
+  assert.equal((await loadLessons(P, async () => cut())).error, 'unreachable');
+});
+
+test('load: always asks for a fresh copy, with a time limit', async () => {
+  let opts;
+  await loadLessons(P, async (_u, o) => { opts = o; return Response.json(file()); });
+  assert.equal(opts.cache, 'no-cache');
+  assert.ok(opts.signal instanceof AbortSignal);
+});
+
 test('copy: EN and 繁中 carry the same strings; an unknown label is shown as written', () => {
   assert.deepEqual(Object.keys(UI.en), Object.keys(UI.zh));
   for (const k of Object.keys(UI.en)) assert.equal(typeof UI.en[k], typeof UI.zh[k], k);

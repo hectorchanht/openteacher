@@ -67,3 +67,13 @@ test('missing arguments or a missing build never read as live', async () => {
   assert.equal((await run(out)).code, 2);
   assert.notEqual((await run(join(out, 'nope'), await origin({ '/': HTML }))).code, 0);
 });
+
+test('an unreachable origin is a FAIL per file, exit 1 (not a crash, not a pass)', async () => {
+  const s = createServer(() => {});
+  await new Promise((ok) => s.listen(0, '127.0.0.1', ok));
+  const dead = `http://127.0.0.1:${s.address().port}`;
+  await new Promise((ok) => s.close(ok));
+  const r = await run(out, dead);
+  assert.equal(r.code, 1, r.text);
+  assert.equal((r.text.match(/^FAIL /gm) || []).length, 2, r.text);
+});
