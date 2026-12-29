@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
@@ -126,11 +127,15 @@ test('document renderer escapes HTML and shows chips as labels', () => {
 test('FUTURE RULE: no loose MD — every file under canon/sources is a DB row; a loose one FAILS check', () => {
   assert.deepEqual(looseFiles(['a/x.md'], ['a/x.md', 'b/y.md']), ['b/y.md']);
   assert.deepEqual(looseFiles(['a/x.md'], ['a/x.md']), []);
-  const loose = path.join(ROOT, 'canon/sources/zz-test-loose.md');
-  fs.writeFileSync(loose, '# loose\n');
+  // In a copy, never in the real canon/sources: other test files read that folder in parallel.
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'canon-loose-'));
   try {
-    assert.throws(() => execFileSync('node', ['canon/ingest.mjs', 'check'], { cwd: ROOT, stdio: 'pipe' }), /zz-test-loose\.md: loose MD/);
-  } finally { fs.rmSync(loose); }
+    for (const d of ['canon', 'public/canon', 'docs']) fs.cpSync(path.join(ROOT, d), path.join(dir, d), { recursive: true });
+    const check = () => execFileSync('node', [path.join(dir, 'canon/ingest.mjs'), 'check'], { cwd: dir, stdio: 'pipe', encoding: 'utf8' });
+    assert.match(check(), /canon check ok/);
+    fs.writeFileSync(path.join(dir, 'canon/sources/zz-test-loose.md'), '# loose\n');
+    assert.throws(check, /zz-test-loose\.md: loose MD/);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
 test('seed set: founding files of every seed hall are in the DB', () => {
