@@ -18,7 +18,10 @@ export default defineConfig({
   // (canon/index.html → dist/canon/, DB at public/canon/canon.json).
   build: {
     outDir: 'dist',
-    rollupOptions: { input: {
+    rollupOptions: { output: {
+      // Ten characters, not Vite's eight: the edge holds the HTML fallback under some eight-character URLs of 2026-12-31.
+      entryFileNames: 'assets/[name]-[hash:10].js', chunkFileNames: 'assets/[name]-[hash:10].js', assetFileNames: 'assets/[name]-[hash:10][extname]'
+    }, input: {
       main: fileURLToPath(new URL('./index.html', import.meta.url)),
       canon: fileURLToPath(new URL('./canon/index.html', import.meta.url))
     } }

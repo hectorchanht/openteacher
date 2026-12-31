@@ -31,12 +31,27 @@ test('an origin serving this build passes', async () => {
   const r = await checkOrigin(out(), 'https://x.test', served({ '/': HTML, '/assets/a.js': 'A', '/_app/b.css': 'B' }))
   assert.equal(r.misses.length, 0)
 })
-test('no asset is requested while the origin still serves the old shell', async () => {
-  // Pages answers a missing /assets/ file with HTML 200, and the edge keeps that for a year.
-  const asked = []
-  const r = await checkOrigin(out(), 'https://x.test', async (url) => { asked.push(new URL(url).pathname); return new Response('old shell') })
-  assert.deepEqual(asked, ['/'])
-  assert.equal(r.misses.length, 3)
+// An edge like Pages: a file it does not have yet is answered with HTML 200 and kept under that exact URL.
+const edge = (has) => {
+  const cache = new Map(), files = { '/': HTML, '/assets/a.js': 'A', '/_app/b.css': 'B' }
+  return async (url) => {
+    const u = new URL(url)
+    if (!cache.has(url)) cache.set(url, has(u.pathname) ? files[u.pathname] : 'fallback html')
+    return new Response(cache.get(url))
+  }
+}
+test('a deploy that is still spreading fails, and passes once it has spread: the probe leaves no fallback in the cache', async () => {
+  const d = out()
+  let have = ['/'] // the new shell is there before its assets (2026-12-31)
+  const fetchEdge = edge((p) => have.includes(p))
+  assert.deepEqual((await checkOrigin(d, 'https://x.test', fetchEdge)).misses.map((m) => m.path), ['/_app/b.css', '/assets/a.js'])
+  have = ['/', '/assets/a.js', '/_app/b.css']
+  assert.deepEqual((await checkOrigin(d, 'https://x.test', fetchEdge)).misses, [])
+})
+test('an asset that is wrong only under its real URL still fails', async () => {
+  const ok = edge(() => true)
+  const r = await checkOrigin(out(), 'https://x.test', async (url) => (url === 'https://x.test/assets/a.js' ? new Response('fallback html') : ok(url)))
+  assert.deepEqual(r.misses.map((m) => m.path), ['/assets/a.js'])
 })
 test('drift (other bundle, missing file, unreachable origin) fails', async () => {
   const r = await checkOrigin(out(), 'https://x.test', served({ '/': HTML, '/assets/a.js': 'other' }))
