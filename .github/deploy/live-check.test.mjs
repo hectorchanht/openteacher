@@ -31,6 +31,13 @@ test('an origin serving this build passes', async () => {
   const r = await checkOrigin(out(), 'https://x.test', served({ '/': HTML, '/assets/a.js': 'A', '/_app/b.css': 'B' }))
   assert.equal(r.misses.length, 0)
 })
+test('no asset is requested while the origin still serves the old shell', async () => {
+  // Pages answers a missing /assets/ file with HTML 200, and the edge keeps that for a year.
+  const asked = []
+  const r = await checkOrigin(out(), 'https://x.test', async (url) => { asked.push(new URL(url).pathname); return new Response('old shell') })
+  assert.deepEqual(asked, ['/'])
+  assert.equal(r.misses.length, 3)
+})
 test('drift (other bundle, missing file, unreachable origin) fails', async () => {
   const r = await checkOrigin(out(), 'https://x.test', served({ '/': HTML, '/assets/a.js': 'other' }))
   assert.deepEqual(r.misses.map((m) => m.path), ['/_app/b.css', '/assets/a.js'])

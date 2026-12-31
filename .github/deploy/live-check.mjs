@@ -27,6 +27,9 @@ export async function checkOrigin(out, origin, fetchImpl = fetch) {
   const want = {}, got = {}
   for (const p of files) {
     want[p] = md5(p === '/' ? html : readFileSync(join(out, p)))
+    // '/' sorts first. Until it is this build, a new asset is not there yet: Pages would answer with HTML 200
+    // and the edge would keep that under the asset's URL for a year (2026-12-31: a good deploy was rolled back).
+    if (p !== '/' && got['/'] !== want['/']) { got[p] = null; continue }
     try {
       const r = await fetchImpl(origin.replace(/\/$/, '') + p, { redirect: 'follow', headers: { 'cache-control': 'no-cache' } })
       got[p] = r.status === 200 ? md5(Buffer.from(await r.arrayBuffer())) : null

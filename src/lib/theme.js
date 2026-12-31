@@ -2,7 +2,7 @@ import { applyTheme, nextTheme, readTheme } from '@dawn-studio/theme';
 
 // Dark opens first; a saved choice wins. `colors` tints the browser bar and repeats the
 // two values of --canvas in astryx-scope.css (test/theme.test.mjs keeps them equal).
-export const THEME = { defaultTheme: 'dark', colors: { dark: '#0a0a0b', light: '#f5f0e6' } };
+export const THEME = { storageKey: 'dawn-theme', defaultTheme: 'dark', colors: { dark: '#0a0a0b', light: '#f5f0e6' } };
 
 export const currentTheme = () => readTheme(THEME);
 
@@ -23,7 +23,7 @@ export function themeSwitch(button, params) {
   const set = (theme) => { applyTheme(theme, THEME); sync(); onchange?.(theme); };
   const click = () => set(nextTheme(currentTheme()));
   // The other open tabs follow.
-  const storage = (e) => { if (e.key === 'dawn-theme' && label[e.newValue] && e.newValue !== currentTheme()) set(e.newValue); };
+  const storage = (e) => { if (e.key === THEME.storageKey && label[e.newValue] && e.newValue !== currentTheme()) set(e.newValue); };
   button.innerHTML = ICONS;
   sync();
   button.addEventListener('click', click);
