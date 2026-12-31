@@ -4,28 +4,48 @@
    @dawn-studio/astryx-theme) stays the single token source; this file only
    retargets token VALUES for OpenTeacher inside its own scope and aliases
    the app's legacy var names onto the tokens, so app.css consumes tokens
-   everywhere without a redesign. OpenTeacher is dark-only by product
-   design, so values are the dark values, plain (no light-dark() split). */
+   everywhere without a redesign. Every colour is light-dark(light, dark):
+   dark opens first, a saved choice wins (src/lib/theme.js). Light surfaces
+   are cream, never pure white (Dawn §5). */
+:root {
+  color-scheme: dark;
+  --canvas: light-dark(#f5f0e6, #0a0a0b); /* page background; also THEME.colors in lib/theme.js */
+}
+:root[data-theme='light'] { color-scheme: light; }
+
 [data-astryx-theme='dawn'] {
-  /* Brand accent family — OpenTeacher sunrise orange (Dawn §8: one accent). */
+  /* Brand accent family — OpenTeacher sunrise orange (Dawn §8: one accent).
+     Dark ink on the orange: white on it is only 3.6:1. */
   --color-accent: #e8590c;
-  --color-on-accent: #ffffff;
+  --color-on-accent: #1f0e04;
   --color-accent-muted: rgba(232, 89, 12, 0.16);
-  --color-text-accent: #ff8a3d;
-  --color-icon-accent: #ff8a3d;
+  --color-text-accent: light-dark(#9f3a06, #ff8a3d);
+  --color-icon-accent: light-dark(#9f3a06, #ff8a3d);
 
   /* Surfaces / text / border — the app's established palette, as tokens. */
-  --color-background-body: #0a0a0b;
-  --color-background-card: #131315;
-  --color-background-surface: #17171a;
-  --color-background-popover: #17171a;
-  --color-background-muted: #17171a;
-  --color-border: #26262b;
-  --color-border-emphasized: #3d3d44;
-  --color-text-primary: #f5f2ee;
-  --color-text-secondary: #a8a29b;
-  --color-success: #69b56b;
+  --color-background-body: var(--canvas);
+  --color-background-card: light-dark(#fbf8f1, #131315);
+  --color-background-surface: light-dark(#f1eadc, #17171a);
+  --color-background-popover: light-dark(#fbf8f1, #17171a);
+  --color-background-muted: light-dark(#ece5d6, #17171a);
+  --color-border: light-dark(#ddd3c0, #26262b);
+  --color-border-emphasized: light-dark(#b3a488, #3d3d44);
+  --color-text-primary: light-dark(#1f1a14, #f5f2ee);
+  --color-text-secondary: light-dark(#5c534a, #a8a29b);
+  --color-text-error: light-dark(#a3231f, #ff6b6b);
+  --color-success: light-dark(#2b6b30, #69b56b);
+  --color-on-success: light-dark(#fbf8f1, #0c1f0d);
   --color-success-muted: rgba(105, 181, 107, 0.15);
+
+  /* App colours the theme has no role for. */
+  --text-soft: light-dark(#3a322a, #e8e2d9); /* serif reading text */
+  --line-warm: light-dark(#e3c4a4, #3d2c1c);
+  --boss-top: light-dark(#f8e9d8, #17130f);
+  --sel-bg: light-dark(#fbe3cf, #2a1c11);
+  --good-bg: light-dark(#e0efdb, #16241a);
+  --bad: #8a6d3b;
+  --bad-bg: light-dark(#f5e6c8, #241e14);
+  --btn-shadow: light-dark(rgba(84, 58, 24, 0.16), rgba(0, 0, 0, 0.35));
 
   /* Type + shape — the app's stacks and geometry, as tokens. The theme's
      reset layer restyles h1–h6/p inside the scope from these tokens, so
@@ -50,6 +70,7 @@
   --muted: var(--color-text-secondary);
   --accent: var(--color-accent);
   --accent-soft: var(--color-text-accent);
+  --on-accent: var(--color-on-accent);
   --good: var(--color-success);
   --radius: var(--radius-container);
 }

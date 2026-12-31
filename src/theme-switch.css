@@ -1,0 +1,8 @@
+/* The light / dark switch, shared by the app and the Canon Explorer (src/lib/theme.js). */
+.theme-switch{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--color-border);
+  border-radius:50%;background:var(--color-background-card);color:var(--color-text-secondary);cursor:pointer}
+.theme-switch:hover{color:var(--color-text-accent);border-color:var(--color-text-accent)}
+.theme-switch:focus-visible{outline:2px solid var(--color-text-accent);outline-offset:2px}
+.theme-switch svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.theme-switch .moon,[data-theme="light"] .theme-switch .sun{display:none}
+[data-theme="light"] .theme-switch .moon{display:block}

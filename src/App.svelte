@@ -3,6 +3,7 @@
   import { fly } from 'svelte/transition';
   import { Theme } from '@dawn-studio/astryx-svelte';
   import { store, save, T, reduced, dur, fitSteps } from './lib/state.svelte.js';
+  import { currentTheme, themeSwitch } from './lib/theme.js';
   import { STEPS, SUBJECTS } from './lib/data.js';
   import ProgressMap from './lib/ProgressMap.svelte';
   import StepCard from './lib/StepCard.svelte';
@@ -11,6 +12,7 @@
 
   const t = $derived(T());
   let teachBack;
+  let mode = $state(currentTheme());
 
   // One link segment per step in the progress map: seg j<last joins step j→j+1,
   // the last seg joins the final step→boss. Each fill is a spring 0..1 (draws itself alight).
@@ -46,16 +48,19 @@
   }
 </script>
 
-<Theme theme="dawn" mode="dark">
+<Theme theme="dawn" {mode}>
 <div class="wrap" id="top">
   <header class="utility">
     <a class="brand" href="#top" aria-label="OpenTeacher home">
       <img src="/icon-192.png" alt="OpenTeacher logo" width="40" height="40">
       <span>OpenTeacher</span> <span class="hall">{t.hall}</span>
     </a>
+    <div class="tools">
     <div class="lang-switch" role="group" aria-label="Language">
       <button type="button" aria-pressed={store.lang === 'en'} onclick={() => setLang('en')}>EN</button>
       <button type="button" aria-pressed={store.lang === 'zh'} onclick={() => setLang('zh')}>繁中</button>
+    </div>
+    <button type="button" class="theme-switch" use:themeSwitch={{ label: { dark: t.toDark, light: t.toLight }, onchange: (v) => (mode = v) }}></button>
     </div>
   </header>
 

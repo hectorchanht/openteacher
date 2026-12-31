@@ -22,6 +22,7 @@ Deployed == GitHub: everything needed to reproduce the deployed site is in this 
 - **The first path — "The OpenTeacher Way"**: the six Dawn teaching rules from the pedagogy playbook, each as a short teach card followed by a check. Wrong answers get a hint and a retry — never a punishment. Checks carry the affordance treatment: a "Your move — tap one answer" pill, A/B/C/D letter chips, press states, and a "Needs your answer" marker until answered.
 - **Boss gate**: a mixed 3-question check drawn from all six steps (interleaved teach-back). One shot each; clear all three or retry until you do — the gate visibly opens (spring animation) when you clear it. Failure is part of the design.
 - **Progress map** persisted in `localStorage` (same key/shape as v1 — progress carries over); bilingual EN / 繁中 toggle. Map nodes light up with spring motion; all animation collapses to instant under `prefers-reduced-motion`.
+- **Dark and light themes**: dark opens first, a saved choice wins; a header button switches (`@dawn-studio/theme`, `src/lib/theme.js`). Both sets of values sit side by side as `light-dark()` in `src/astryx-scope.css`, with text at 4.5:1 or better (`test/theme.test.mjs`). The Canon Explorer shares them.
 - **Teach-back path — OpenDeFi**: every OpenDeFi lesson as a card with its truth label, check date, sources and a link to read it; then the learner explains it in their own words. See "Teach-back paths" below.
 - **Subjects coming, honestly labelled**: Bible (OpenBible), Law (OpenLaw), Health (OpenHealth), Papers, Buddha, Earth.
 

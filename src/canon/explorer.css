@@ -1,3 +1,4 @@
+@import '../theme-switch.css';
 /* Canon Explorer — consumes the Dawn theme tokens (dawn.css + astryx-scope.css);
    no second palette. One accent (Dawn §8), never colour alone (glyph + text). */
 :root {
@@ -5,14 +6,14 @@
   --serif: Georgia, "Times New Roman", "Noto Serif TC", "Noto Serif CJK TC", serif;
 }
 * { box-sizing: border-box }
-html { background: var(--color-background-body, #0a0a0b) }
+html { background: var(--canvas) }
 body { margin: 0; font-family: var(--sans); line-height: 1.55; background: var(--color-background-body); color: var(--color-text-primary) }
 a { color: var(--color-text-accent) }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0) }
 .ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
 .muted { color: var(--color-text-secondary) }
 header.utility { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 16px; border-bottom: 1px solid var(--color-border) }
-.brand { color: var(--color-text-primary); font-weight: 700; text-decoration: none }
+.brand { margin-right: auto; color: var(--color-text-primary); font-weight: 700; text-decoration: none }
 .brand .hall { color: var(--color-text-secondary); font-weight: 500 }
 .tabs { display: flex; gap: 4px; padding: 3px; border: 1px solid var(--color-border); border-radius: 999px; background: var(--color-background-card) }
 .tab { width: 40px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 999px; background: transparent; color: var(--color-text-secondary); cursor: pointer }
@@ -22,7 +23,8 @@ header.utility { display: flex; align-items: center; justify-content: space-betw
 .stat span { color: var(--color-text-secondary); font-size: .85rem }
 .layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 0 }
 .side { padding: 14px 16px; border-right: 1px solid var(--color-border); position: sticky; top: 0; align-self: start; max-height: 100vh; overflow: auto }
-.side input, .side select { width: 100%; min-height: 38px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--color-border-emphasized); background: var(--color-background-surface); color: var(--color-text-primary); font: inherit; color-scheme: dark }
+.side input, .side select { width: 100%; min-height: 38px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--color-border-emphasized); background: var(--color-background-surface); color: var(--color-text-primary); font: inherit }
+.side input::placeholder { color: var(--color-text-secondary); opacity: 1 }
 .side .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; font-size: .8rem; color: var(--color-text-secondary) }
 .reset { margin-top: 10px; width: 100%; min-height: 36px; border-radius: 10px; border: 1px solid var(--color-border-emphasized); background: transparent; color: var(--color-text-secondary); cursor: pointer; font: inherit }
 .facet { margin-top: 12px; border-top: 1px solid var(--color-border); padding-top: 8px }
@@ -87,8 +89,9 @@ th button[aria-pressed="true"] { color: var(--color-text-accent) }
 .body pre { overflow-x: auto; background: var(--color-background-surface); padding: 12px; border-radius: 10px }
 .body a { overflow-wrap: anywhere }
 .foot { padding: 18px 16px; color: var(--color-text-secondary); font-size: .8rem; border-top: 1px solid var(--color-border) }
-.err { color: var(--color-text-accent) }
 @media (max-width: 760px) {
+  .tabs { order: 1 }
+  .brand { flex: 1 1 0; min-width: 0 }
   .layout { grid-template-columns: 1fr }
   .side { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--color-border) }
   .facts { grid-template-columns: 1fr } .facts dt { margin-top: 6px }
@@ -97,8 +100,8 @@ th button[aria-pressed="true"] { color: var(--color-text-accent) }
 
 /* loading skeleton shaped like the shelf rows; shimmer dropped under reduced motion */
 .skel { display: grid; gap: 10px; padding: 8px 0 }
-.skel i { display: block; height: 56px; border-radius: 10px; background: linear-gradient(90deg, var(--color-surface-secondary, #1a1a1d) 0%, var(--color-surface-tertiary, #26262a) 50%, var(--color-surface-secondary, #1a1a1d) 100%); background-size: 200% 100%; animation: skel 1.2s linear infinite }
+.skel i { display: block; height: 56px; border-radius: 10px; background: linear-gradient(90deg, var(--color-background-surface) 0%, var(--color-border) 50%, var(--color-background-surface) 100%); background-size: 200% 100%; animation: skel 1.2s linear infinite }
 .skel i.skel-title { height: 22px; width: 40% }
 @keyframes skel { to { background-position: -200% 0 } }
 @media (prefers-reduced-motion: reduce) { .skel i { animation: none } }
-.err { color: var(--color-text-danger, #ff6b6b) }
+.err { color: var(--color-text-error) }

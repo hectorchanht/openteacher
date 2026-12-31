@@ -23,6 +23,7 @@ Deployed == GitHub：重現已部署網站所需的一切均在此 repo（原始
 - **Boss gate**：由全部六個步驟抽出、混合 3 條題目的 check（交錯式 teach-back）。每題只有一次機會；三題全對即可過關，否則重試至過關為止 — 過關時大門會明顯打開（spring 動畫）。失敗是設計的一部分。
 - **進度地圖**以 `localStorage` 保存（key／shape 與 v1 相同 — 進度可延續）；雙語 EN / 繁中切換。地圖節點以 spring motion 亮起；在 `prefers-reduced-motion` 之下，所有動畫均即時完成。
 - **Teach-back 路徑 — OpenDeFi**：每節 OpenDeFi 課堂均為一張卡，附真確度標籤、查核日期、來源及閱讀連結；然後由學習者以自己的文字解說。見下文「Teach-back 路徑」。
+- **深色與淺色主題**：首次開啟為深色，已儲存的選擇優先；header 按鈕切換（`@dawn-studio/theme`，`src/lib/theme.js`）。兩套顏色值以 `light-dark()` 並列於 `src/astryx-scope.css`，文字對比至少 4.5:1（`test/theme.test.mjs`）。Canon Explorer 共用。
 - **即將推出的科目，如實標示**：Bible（OpenBible）、Law（OpenLaw）、Health（OpenHealth）、Papers、Buddha、Earth。
 
 ## v1
