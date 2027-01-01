@@ -10,12 +10,15 @@ export function fitSteps(saved, n = STEPS.length) {
   return Array.from({ length: n }, (_, i) => Array.isArray(saved) && saved[i] === true);
 }
 
+// The language the visitor came with (?lang=, then dawn-lang) wins over the one saved with the progress.
+const came = () => globalThis.DawnLang?.pick(['en', 'zh']);
+
 function load() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (s && Array.isArray(s.steps)) return { steps: fitSteps(s.steps), boss: !!s.boss, lang: s.lang || 'en' };
+    if (s && Array.isArray(s.steps)) return { steps: fitSteps(s.steps), boss: !!s.boss, lang: came() || s.lang || 'en' };
   } catch (e) { /* fresh start */ }
-  return { steps: fitSteps(null), boss: false, lang: 'en' };
+  return { steps: fitSteps(null), boss: false, lang: came() || 'en' };
 }
 
 export const store = $state(load());
