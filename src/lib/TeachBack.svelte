@@ -2,7 +2,7 @@
   import { onMount, tick } from 'svelte';
   import { Button } from '@dawn-studio/astryx-svelte';
   import { store, reduced } from './state.svelte.js';
-  import { PATHS, UI, loadLessons, openProgress, parseHash, hashFor } from './teachback.js';
+  import { PATHS, UI, loadLessons, groupLessons, openProgress, parseHash, hashFor } from './teachback.js';
   import TeachBackCard from './TeachBackCard.svelte';
 
   let { id } = $props(); // a key of PATHS
@@ -102,12 +102,15 @@
   {:else}
     {#if missing}<p class="tb-missing" role="status">{u.missing(missing)}</p>{/if}
     <p class="tb-count">{u.count(claimedCount, view.lessons.length)}</p>
+    {#each groupLessons(view.lessons) as run}
+    {#if run.group}<h3 class="tb-group">{run.group[store.lang]}</h3>{/if}
     <ul class="tb-list">
-      {#each view.lessons as lesson (lesson.id)}
+      {#each run.lessons as lesson (lesson.id)}
         <TeachBackCard {lesson} name={path.name} lang={store.lang} entry={entries[lesson.id]} {keeps}
           open={openId === lesson.id} ontoggle={() => toggle(lesson.id)}
           onwords={(words) => change(lesson.id, { words })} onclaim={(claimed) => change(lesson.id, { claimed })} />
       {/each}
     </ul>
+    {/each}
   {/if}
 </section>

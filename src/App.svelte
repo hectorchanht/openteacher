@@ -9,9 +9,10 @@
   import StepCard from './lib/StepCard.svelte';
   import BossGate from './lib/BossGate.svelte';
   import TeachBack from './lib/TeachBack.svelte';
+  import { PATHS } from './lib/teachback.js';
 
   const t = $derived(T());
-  let teachBack;
+  const teachBacks = $state({}); // one per entry of PATHS
   let mode = $state(currentTheme());
 
   // One link segment per step in the progress map: seg j<last joins step j→j+1,
@@ -44,7 +45,7 @@
     store.steps = fitSteps(null);
     store.boss = false;
     save();
-    teachBack.dropClaims();
+    for (const path of Object.values(teachBacks)) path.dropClaims();
   }
 </script>
 
@@ -88,7 +89,9 @@
     {/key}
   </section>
 
-  <TeachBack id="opendefi" bind:this={teachBack} />
+  {#each Object.keys(PATHS) as id (id)}
+    <TeachBack {id} bind:this={teachBacks[id]} />
+  {/each}
 
   <section class="subjects">
     <h2>{t.subjTitle}</h2>

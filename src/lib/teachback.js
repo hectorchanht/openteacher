@@ -5,6 +5,8 @@
 //  - The file is read when the path opens. No lesson title, label or source is ever stored here.
 //  - Only the fields readLessons() checks are needed; any other field is ignored. A changed or
 //    missing one of these is a new format, and the path then says it cannot read the lessons.
+//  - Optional, checked when present: group { en, zh } (a heading above the lessons that share it), labels
+//    [{ en, zh }] (every kind of claim in the lesson, shown instead of the one label), sources[].title_zh.
 //  - A lesson id is permanent: progress is saved under it, never by position.
 //  - A claim is the learner's own word. It does not award ladder rung 2 (ladder.js), which needs a judge.
 export const PATHS = {
@@ -14,6 +16,12 @@ export const PATHS = {
     url: 'https://opendefi.dawnstudio.app/lessons.json',
     format: 'opendefi.lessons/v1',
   },
+  openmetaphysics: {
+    name: 'OpenMetaphysics',
+    home: 'https://openmetaphysics.dawnstudio.app/',
+    url: 'https://openmetaphysics.dawnstudio.app/lessons.json',
+    format: 'openmetaphysics.lessons/v1',
+  },
 };
 
 export const KEY = 'openteacher-v1-teachback';
@@ -21,6 +29,7 @@ export const WORDS_MAX = 4000;
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const text = (x) => typeof x === 'string' && x.trim() !== '';
+const pair = (x) => text(x?.en) && text(x?.zh);
 
 // { lessons } or { error, detail }. The file is taken whole or refused whole.
 export function readLessons(file, path) {
@@ -34,18 +43,32 @@ export function readLessons(file, path) {
     if (!isObj(l) || !text(l.id) || !ID.test(l.id)) return no(`${at}: bad id`);
     if (seen.has(l.id)) return no(`${at}: id used twice`);
     if (!text(l.url) || !l.url.startsWith(path.home)) return no(`${at}: url is not on ${path.home}`);
-    if (!text(l.title?.en) || !text(l.title?.zh)) return no(`${at}: title.en or title.zh missing`);
+    if (!pair(l.title)) return no(`${at}: title.en or title.zh missing`);
     if (!text(l.label)) return no(`${at}: label missing`);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(l.checked)) return no(`${at}: checked is not a date`);
     if (!Array.isArray(l.sources) || !l.sources.length) return no(`${at}: no sources`);
     if (!l.sources.every((s) => text(s?.title) && /^https:\/\//.test(s?.url))) return no(`${at}: a source has no title or https url`);
+    if (l.group !== undefined && !pair(l.group)) return no(`${at}: group.en or group.zh missing`);
+    if (l.labels !== undefined && !(Array.isArray(l.labels) && l.labels.length && l.labels.every(pair))) return no(`${at}: a label has no name in both languages`);
     seen.add(l.id);
     lessons.push({
       id: l.id, url: l.url, title: { en: l.title.en, zh: l.title.zh }, label: l.label, checked: l.checked,
-      sources: l.sources.map((s) => ({ url: s.url, title: s.title })),
+      sources: l.sources.map((s) => ({ url: s.url, title: { en: s.title, zh: text(s.title_zh) ? s.title_zh : s.title } })),
+      group: l.group ? { en: l.group.en, zh: l.group.zh } : null,
+      labels: l.labels?.map((x) => ({ en: x.en, zh: x.zh })) ?? null,
     });
   }
   return { lessons };
+}
+
+// Lessons in file order, in runs that share a heading. A file without groups is one run with no heading.
+export function groupLessons(lessons) {
+  const runs = [];
+  for (const l of lessons) {
+    if (!runs.length || runs.at(-1).group?.en !== l.group?.en) runs.push({ group: l.group, lessons: [] });
+    runs.at(-1).lessons.push(l);
+  }
+  return runs;
 }
 
 export async function loadLessons(path, fetchImpl = fetch) {
@@ -79,10 +102,12 @@ export function parseSaved(raw) {
   return s;
 }
 export function openProgress(ls) {
-  let state = null;
-  try { state = parseSaved(ls.getItem(KEY)); } catch (e) { /* storage blocked: keeps is false below */ }
+  const stored = () => { try { return parseSaved(ls.getItem(KEY)); } catch (e) { return null; /* storage blocked */ } };
+  let state = stored();
   const keeps = state !== null;
   state ??= { v: 1, paths: {} };
+  // Each path on the page, and each tab, has its own copy: take what the others saved before changing anything.
+  const refresh = () => { if (keeps) state = stored() ?? state; };
   function save() {
     if (!keeps) return false;
     try { ls.setItem(KEY, JSON.stringify(state)); return true; } catch (e) { return false; }
@@ -94,12 +119,14 @@ export function openProgress(ls) {
       return { claimed: e?.claimed === true, words: typeof e?.words === 'string' ? e.words : '' };
     },
     set(path, id, change) {
+      refresh();
       const all = (state.paths[path] ??= {});
       all[id] = { ...all[id], ...change };
       return save();
     },
     // "Reset my progress": the claims go, the learner's own words stay.
     dropClaims() {
+      refresh();
       const all = Object.values(state.paths).flatMap((p) => Object.values(p));
       if (!all.length) return keeps;
       for (const e of all) e.claimed = false;
@@ -115,6 +142,7 @@ const LABELS = {
   unverified: { en: 'Unverified', zh: '未經核實' },
 };
 export const labelText = (label, lang) => (Object.hasOwn(LABELS, label) ? LABELS[label][lang] : label);
+export const lessonLabels = (lesson, lang) => lesson.labels?.map((l) => l[lang]).join(lang === 'zh' ? '、' : ', ') ?? labelText(lesson.label, lang);
 
 export const UI = {
   en: {

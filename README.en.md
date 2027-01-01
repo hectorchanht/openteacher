@@ -23,7 +23,7 @@ Deployed == GitHub: everything needed to reproduce the deployed site is in this 
 - **Boss gate**: a mixed 3-question check drawn from all six steps (interleaved teach-back). One shot each; clear all three or retry until you do — the gate visibly opens (spring animation) when you clear it. Failure is part of the design.
 - **Progress map** persisted in `localStorage` (same key/shape as v1 — progress carries over); bilingual EN / 繁中 toggle. Map nodes light up with spring motion; all animation collapses to instant under `prefers-reduced-motion`.
 - **Dark and light themes**: dark opens first, a saved choice wins; a header button switches (`@dawn-studio/theme`, `src/lib/theme.js`). Both sets of values sit side by side as `light-dark()` in `src/astryx-scope.css`, with text at 4.5:1 or better (`test/theme.test.mjs`). The Canon Explorer shares them.
-- **Teach-back path — OpenDeFi**: every OpenDeFi lesson as a card with its truth label, check date, sources and a link to read it; then the learner explains it in their own words. See "Teach-back paths" below.
+- **Teach-back paths — OpenDeFi and OpenMetaphysics**: every OpenDeFi lesson, and every lesson of the OpenMetaphysics halls, as a card with its truth labels, check date, sources and a link to read it; then the learner explains it in their own words. See "Teach-back paths" below.
 - **Subjects coming, honestly labelled**: Bible (OpenBible), Law (OpenLaw), Health (OpenHealth), Papers, Buddha, Earth.
 
 ## v1
@@ -34,13 +34,20 @@ Doctrine: [`docs/pedagogy/pedagogy-playbook-v1.md`](docs/pedagogy/pedagogy-playb
 
 ## Teach-back paths (lessons another Dawn product owns)
 
-`src/lib/teachback.js` reads https://opendefi.dawnstudio.app/lessons.json (format `opendefi.lessons/v1`) in the browser when the learner opens the path, never at build time, so a new OpenDeFi lesson appears with no deploy here. OpenDeFi owns every title, label, date and source; none is copied into this repo or into storage. The agreed contract is in OpenDeFi's `GRILLING.md`, "Q4a format fit".
+`src/lib/teachback.js` reads the lesson file of each product in `PATHS` in the browser when the learner opens that path, never at build time, so a new lesson appears with no deploy here:
 
-- Needed fields: `format` and, per lesson, `id`, `url`, `title.en`, `title.zh`, `label`, `checked`, `sources[].url`, `sources[].title`. Any other field is ignored. If one of these changes, or the file cannot load, the path says so and links to OpenDeFi.
-- Deep link: `https://openteacher.dawnstudio.app/#path=opendefi&lesson=<id>`. An unknown id opens the path and says the lesson was not found.
+| Path | File | Format |
+|---|---|---|
+| `opendefi` | https://opendefi.dawnstudio.app/lessons.json | `opendefi.lessons/v1` |
+| `openmetaphysics` | https://openmetaphysics.dawnstudio.app/lessons.json | `openmetaphysics.lessons/v1` |
+
+The product owns every title, label, date and source; none is copied into this repo or into storage. The agreed contract is in OpenDeFi's `GRILLING.md`, "Q4a format fit".
+
+- Needed fields: `format` and, per lesson, `id`, `url`, `title.en`, `title.zh`, `label`, `checked`, `sources[].url`, `sources[].title`. Optional: `group` (a heading above the lessons that share it, such as a hall), `labels` (every kind of claim in the lesson, shown instead of the one `label`), `sources[].title_zh`. Any other field is ignored. If one of these changes shape, or the file cannot load, the path says so and links to that product.
+- Deep link: `https://openteacher.dawnstudio.app/#path=<path>&lesson=<id>`. An unknown id opens the path and says the lesson was not found.
 - Progress is saved by lesson id in this browser (`openteacher-v1-teachback`), apart from the first path's key. "Reset my progress" drops the claims and keeps the learner's words.
 - Finishing a card is the learner's own claim and is labelled so. It does not award ladder rung 2, which needs a judge.
-- Another product joins with one entry in `PATHS` and one `<TeachBack id="…">` in `App.svelte`.
+- Another product joins with one entry in `PATHS`; the page shows every entry, and the daily contract check reads every entry.
 
 ## Tests
 

@@ -22,7 +22,7 @@ Deployed == GitHub：重現已部署網站所需的一切均在此 repo（原始
 - **第一條路徑 —「The OpenTeacher Way」**：取自 pedagogy playbook 的六條 Dawn 教學規則，每條均為一張簡短教學卡，隨後一道 check。答錯會得到提示並可重試 — 絕無懲罰。Check 均有 affordance 處理：「Your move — tap one answer」pill、A/B/C/D 字母 chip、按下狀態，以及作答前一直顯示的「Needs your answer」標記。
 - **Boss gate**：由全部六個步驟抽出、混合 3 條題目的 check（交錯式 teach-back）。每題只有一次機會；三題全對即可過關，否則重試至過關為止 — 過關時大門會明顯打開（spring 動畫）。失敗是設計的一部分。
 - **進度地圖**以 `localStorage` 保存（key／shape 與 v1 相同 — 進度可延續）；雙語 EN / 繁中切換。地圖節點以 spring motion 亮起；在 `prefers-reduced-motion` 之下，所有動畫均即時完成。
-- **Teach-back 路徑 — OpenDeFi**：每節 OpenDeFi 課堂均為一張卡，附真確度標籤、查核日期、來源及閱讀連結；然後由學習者以自己的文字解說。見下文「Teach-back 路徑」。
+- **Teach-back 路徑 — OpenDeFi 與 OpenMetaphysics**：每節 OpenDeFi 課堂及 OpenMetaphysics 各殿課堂均為一張卡，附真確度標籤、查核日期、來源及閱讀連結；然後由學習者以自己的文字解說。見下文「Teach-back 路徑」。
 - **深色與淺色主題**：首次開啟為深色，已儲存的選擇優先；header 按鈕切換（`@dawn-studio/theme`，`src/lib/theme.js`）。兩套顏色值以 `light-dark()` 並列於 `src/astryx-scope.css`，文字對比至少 4.5:1（`test/theme.test.mjs`）。Canon Explorer 共用。
 - **即將推出的科目，如實標示**：Bible（OpenBible）、Law（OpenLaw）、Health（OpenHealth）、Papers、Buddha、Earth。
 
@@ -34,13 +34,20 @@ Doctrine：[`docs/pedagogy/pedagogy-playbook-v1.md`](docs/pedagogy/pedagogy-play
 
 ## Teach-back 路徑（由另一 Dawn 產品擁有的課堂）
 
-`src/lib/teachback.js` 在學習者開啟路徑時，於瀏覽器讀取 https://opendefi.dawnstudio.app/lessons.json （格式 `opendefi.lessons/v1`），絕不在 build 時讀取，故 OpenDeFi 新課堂毋須在此 deploy 即會出現。所有標題、標籤、日期及來源均由 OpenDeFi 擁有；沒有任何一項複製到此 repo 或 storage。議定的 contract 見 OpenDeFi 的 `GRILLING.md`，「Q4a format fit」一節。
+`src/lib/teachback.js` 在學習者開啟路徑時，於瀏覽器讀取 `PATHS` 內該產品的課堂檔案，絕不在 build 時讀取，故新課堂毋須在此 deploy 即會出現：
 
-- 必需欄位：`format`，以及每節課堂的 `id`、`url`、`title.en`、`title.zh`、`label`、`checked`、`sources[].url`、`sources[].title`。其他欄位一律忽略。若其中一項有變，或檔案無法載入，路徑會如實說明並連結至 OpenDeFi。
-- Deep link：`https://openteacher.dawnstudio.app/#path=opendefi&lesson=<id>`。id 不明時仍會開啟路徑，並說明找不到該課堂。
+| 路徑 | 檔案 | 格式 |
+|---|---|---|
+| `opendefi` | https://opendefi.dawnstudio.app/lessons.json | `opendefi.lessons/v1` |
+| `openmetaphysics` | https://openmetaphysics.dawnstudio.app/lessons.json | `openmetaphysics.lessons/v1` |
+
+所有標題、標籤、日期及來源均由該產品擁有；沒有任何一項複製到此 repo 或 storage。議定的 contract 見 OpenDeFi 的 `GRILLING.md`，「Q4a format fit」一節。
+
+- 必需欄位：`format`，以及每節課堂的 `id`、`url`、`title.en`、`title.zh`、`label`、`checked`、`sources[].url`、`sources[].title`。可選欄位：`group`（同組課堂上方的標題，例如某一殿）、`labels`（該課每一類陳述，取代單一 `label` 顯示）、`sources[].title_zh`。其他欄位一律忽略。若其中一項格式有變，或檔案無法載入，路徑會如實說明並連結至該產品。
+- Deep link：`https://openteacher.dawnstudio.app/#path=<path>&lesson=<id>`。id 不明時仍會開啟路徑，並說明找不到該課堂。
 - 進度按課堂 id 儲存於此瀏覽器（`openteacher-v1-teachback`），與第一條路徑的 key 分開。「Reset my progress」會清除聲稱，但保留學習者的文字。
 - 完成一張卡屬學習者自己的聲稱，並如此標示。這不會授予 ladder 第 2 級，該級須由 judge 評定。
-- 其他產品如要加入，只需在 `PATHS` 加一個 entry，並在 `App.svelte` 加一個 `<TeachBack id="…">`。
+- 其他產品如要加入，只需在 `PATHS` 加一個 entry；頁面會顯示所有 entry，每日 contract check 亦會讀取所有 entry。
 
 ## 測試
 
