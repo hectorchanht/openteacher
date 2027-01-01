@@ -32,6 +32,10 @@ Was a single-file static page (no build step). v2 carries its content, behaviour
 
 Doctrine: [`docs/pedagogy/pedagogy-playbook-v1.md`](docs/pedagogy/pedagogy-playbook-v1.md) (the constitution; mirror of `~/workspace/openteacher/` on the VM) — teach-back, spaced + mixed checks, honesty labels, level from the learner never from age, discovery first. §11 adds the 五十三參 multi-teacher relay architecture, §12 the five 善知識 patterns as teach-back-ladder acceptance criteria, §13 + [`harvest-v1.md`](docs/pedagogy/harvest-v1.md) the Zen / chavruta / Montessori / Freire harvest through the concept gate.
 
+## Offline
+
+The first visit saves the whole school on the device: the lessons, the Canon Explorer and its database. After that it opens without a network. `offline.mjs` writes the list (`dist/sw.js`) from the build output, and the shared Dawn Offline module (dawn-studio `lib/dawn-offline`) does the saving. The teach-back paths below need a network, because their lessons belong to other products and are not copied here; without one, the path says so and links to the product.
+
 ## Teach-back paths (lessons another Dawn product owns)
 
 `src/lib/teachback.js` reads the lesson file of each product in `PATHS` in the browser when the learner opens that path, never at build time, so a new lesson appears with no deploy here:

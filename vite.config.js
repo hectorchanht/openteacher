@@ -3,6 +3,7 @@ import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { fileURLToPath } from 'node:url';
 import { themeInitScript } from '@dawn-studio/theme';
 import { THEME } from './src/lib/theme.js';
+import { offline } from './offline.mjs';
 
 // Sets the saved theme before first paint, on both pages.
 const themeScript = {
@@ -13,7 +14,7 @@ const themeScript = {
 // Static single-page build → dist/ (uploaded as-is to the Cloudflare Pages
 // project "openteacher"). No router, no SSR: content ships in the bundle.
 export default defineConfig({
-  plugins: [svelte(), themeScript],
+  plugins: [svelte(), themeScript, offline('dist')],
   // Two pages: the app, and the Canon Explorer over the school DB
   // (canon/index.html → dist/canon/, DB at public/canon/canon.json).
   build: {

@@ -32,6 +32,10 @@ Deployed == GitHub：重現已部署網站所需的一切均在此 repo（原始
 
 Doctrine：[`docs/pedagogy/pedagogy-playbook-v1.md`](docs/pedagogy/pedagogy-playbook-v1.md)（憲法；VM 上 `~/workspace/openteacher/` 的 mirror）— teach-back、間隔 + 混合 check、誠實標籤、程度取決於學習者而絕不取決於年齡、先探索。§11 加入五十三參 multi-teacher relay 架構，§12 以五種善知識 pattern 作為 teach-back-ladder 的驗收準則，§13 + [`harvest-v1.md`](docs/pedagogy/harvest-v1.md) 為經 concept gate 篩選的 Zen／chavruta／Montessori／Freire 採擷。
 
+## 離線
+
+首次到訪時，整間學校即存入裝置：課堂、Canon Explorer 及其資料庫；其後沒有網絡亦可開啟。`offline.mjs` 按 build output 寫出清單（`dist/sw.js`），儲存由共用模組 Dawn Offline（dawn-studio `lib/dawn-offline`）負責。下述 teach-back 路徑須有網絡，因其課堂屬其他產品，不會複製到此；離線時該路徑會說明原因，並附上該產品的連結。
+
 ## Teach-back 路徑（由另一 Dawn 產品擁有的課堂）
 
 `src/lib/teachback.js` 在學習者開啟路徑時，於瀏覽器讀取 `PATHS` 內該產品的課堂檔案，絕不在 build 時讀取，故新課堂毋須在此 deploy 即會出現：
