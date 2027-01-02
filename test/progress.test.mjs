@@ -98,6 +98,22 @@ test('saved boss is coerced to a boolean; missing lang falls back to en', async 
   assert.equal(s.allSteps(), true);
 });
 
+test('language: the one the visitor came with wins over the saved one, and costs no progress', async (t) => {
+  t.after(() => { delete globalThis.DawnLang; });
+  const steps = STEPS.map((_, i) => i === 0);
+  const saved = (lang) => memStorage({ [V1_KEY]: JSON.stringify({ steps, boss: false, lang }) });
+  let came;
+  globalThis.DawnLang = { pick: (langs) => { assert.deepEqual(langs, Object.keys(I18N)); return came; } };
+  for (const [c, lang, want] of [['zh', 'en', 'zh'], ['en', 'zh', 'en'], [null, 'zh', 'zh'], [null, undefined, 'en']]) {
+    came = c;
+    const s = await loadState(saved(lang));
+    assert.equal(s.store.lang, want, `came with ${c}, saved ${lang}`);
+    assert.deepEqual(s.store.steps, steps);
+  }
+  came = 'zh';
+  assert.equal((await loadState(memStorage())).store.lang, 'zh', 'a first visit too');
+});
+
 test('corrupt or shapeless saved progress means a fresh start, not a crash', async () => {
   for (const bad of ['{not json', '"a string"', 'null', '{}', JSON.stringify({ boss: true })]) {
     const s = await loadState(memStorage({ [V1_KEY]: bad }));

@@ -9,12 +9,13 @@ import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { register } from 'node:module';
 import { STEPS, BOSS } from '../src/lib/data.js';
+import { PATHS } from '../src/lib/teachback.js';
 
 const PROBES = {
   'StepCard.svelte': 'pick, pickedClass, get wrong() { return wrong; }, get tapped() { return tapped; }, get feedback() { return feedback; }',
   'BossGate.svelte': 'startBoss, answer, get run() { return run; }, get order() { return order; }, get picked() { return picked; }, get failScore() { return failScore; }',
-  // bind:this does not run on the server, so the test hands App its TeachBack.
-  'App.svelte': 'setLang, reset, set teachBack(v) { teachBack = v; }',
+  // bind:this does not run on the server, so the test hands App its TeachBacks.
+  'App.svelte': 'setLang, reset, get teachBacks() { return teachBacks; }',
 };
 const hooks = `
 import { readFileSync } from 'node:fs';
@@ -170,10 +171,10 @@ test('App: language switch saves the choice and keeps progress; same language wr
 test('App: reset clears steps and boss, in the store and in storage, but keeps the language', () => {
   setProgress({ lit: N, boss: true, lang: 'zh' });
   const app = mount('App');
-  let dropped = 0;
-  app.teachBack = { dropClaims: () => dropped++ };
+  const dropped = [];
+  for (const id of Object.keys(PATHS)) app.teachBacks[id] = { dropClaims: () => dropped.push(id) };
   app.reset();
-  assert.equal(dropped, 1, 'the teach-back claims are reset too');
+  assert.deepEqual(dropped, Object.keys(PATHS), 'the claims of every teach-back path are reset too');
   const fresh = { steps: STEPS.map(() => false), boss: false, lang: 'zh' };
   assert.deepEqual({ steps: [...store.steps], boss: store.boss, lang: store.lang }, fresh);
   assert.deepEqual(saved(), fresh);

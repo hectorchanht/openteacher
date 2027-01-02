@@ -155,6 +155,8 @@ const LIFECYCLE = url("export const onMount = f => { globalThis.__mount = f; }; 
 const settle = () => new Promise(r => setImmediate(r));
 
 // Mounts the path at an address. `reply` answers each fetch; `tb` is the saved teach-back progress.
+// Read once: a test that mounts twice would otherwise "restore" the first mount's fakes and leak them.
+const NATIVE = ['window', 'location', 'history', 'document', 'fetch'].map(k => [k, Object.getOwnPropertyDescriptor(globalThis, k)]);
 async function teachBack(t, { hash = '', reply = () => Response.json(lessonFile('alpha', 'beta')), tb } = {}) {
   const { probe, store } = await component('TeachBack.svelte', undefined,
     ['view', 'openId', 'missing', 'entries', 'keeps', 'claimedCount', 'load', 'retry', 'toggle', 'change', 'dropClaims'],
@@ -168,12 +170,11 @@ async function teachBack(t, { hash = '', reply = () => Response.json(lessonFile(
   const globals = {
     window: { localStorage, addEventListener: (k, f) => { on[k] = f; }, removeEventListener: (k, f) => { if (on[k] === f) delete on[k]; } },
     location: { hash }, history: { replaceState: (_s, _t, h) => { location.hash = h; } },
-    document: { getElementById: element },
+    document: { getElementById: element, documentElement: { getAttribute: () => null } },
     fetch: async () => { seen.fetches++; return reply(seen.fetches); }
   };
-  const before = Object.keys(globals).map(k => [k, Object.getOwnPropertyDescriptor(globalThis, k)]);
   for (const [k, value] of Object.entries(globals)) Object.defineProperty(globalThis, k, { value, configurable: true, writable: true });
-  t.after(() => { for (const [k, d] of before) { if (d) Object.defineProperty(globalThis, k, d); else delete globalThis[k]; } });
+  t.after(() => { for (const [k, d] of NATIVE) { if (d) Object.defineProperty(globalThis, k, d); else delete globalThis[k]; } });
   t.mock.method(console, 'warn', () => {});
   probe.section = element('section');
   const unmount = globalThis.__mount();
@@ -302,8 +303,8 @@ test('App: "Reset my progress" clears steps, boss and claims, and keeps the lang
   const p = await teachBack(t, { tb: { alpha: { claimed: true, words: 'mine' }, retired: { claimed: true, words: 'also mine' } } });
   await p.probe.load();
   const { localStorage: teachBackStorage } = window; // component() below installs a new fake storage for App
-  const { probe, store, read } = await component('../App.svelte', { ...cleared, boss: true, lang: 'zh' }, ['reset'], {}, { inject: ['teachBack'] });
-  probe.teachBack = p.probe;
+  const { probe, store, read } = await component('../App.svelte', { ...cleared, boss: true, lang: 'zh' }, ['reset', 'teachBacks']);
+  probe.teachBacks.opendefi = p.probe;
   probe.reset();
   assert.deepEqual(read(), { steps: NONE, boss: false, lang: 'zh' });
   assert.deepEqual([[...store.steps], store.boss], [NONE, false]);
@@ -313,7 +314,7 @@ test('App: "Reset my progress" clears steps, boss and claims, and keeps the lang
 });
 
 test('App: switching language saves it and leaves progress alone; the same language writes nothing', async () => {
-  const { probe, store, read } = await component('../App.svelte', undefined, ['setLang'], {}, { inject: ['teachBack'] });
+  const { probe, store, read } = await component('../App.svelte', undefined, ['setLang']);
   probe.setLang('en');
   assert.equal(read(), null);
   store.steps[0] = true;

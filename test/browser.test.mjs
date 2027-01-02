@@ -16,6 +16,8 @@ import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
+import config from '../vite.config.js';
+import { offline } from '../offline.mjs';
 import { STEPS, BOSS, I18N } from '../src/lib/data.js';
 import { PATHS, KEY as TB_KEY, UI, hashFor } from '../src/lib/teachback.js';
 import { shellFiles, checkOrigin } from '../.github/deploy/live-check.mjs';
@@ -33,7 +35,10 @@ const DIST = path.join(tmp, 'dist');
 let server, ORIGIN, chrome, cdp;
 
 before(async () => {
-  await build({ root: ROOT, configFile: path.join(ROOT, 'vite.config.js'), logLevel: 'error', build: { outDir: DIST, emptyOutDir: true } });
+  // The config names 'dist' to the offline plugin whatever outDir is, so that one plugin is pointed at DIST here:
+  // as it stands it would read, and write sw.js into, the checkout's own dist/.
+  const plugins = [...config.plugins.flat(9).filter((p) => p.name !== 'dawn-offline'), offline(DIST)];
+  await build({ ...config, plugins, root: ROOT, configFile: false, logLevel: 'error', build: { ...config.build, outDir: DIST, emptyOutDir: true } });
   server = createServer((q, r) => {
     let f = path.join(DIST, decodeURIComponent(new URL(q.url, 'http://x').pathname));
     if (f.endsWith('/')) f += 'index.html';
@@ -81,10 +86,12 @@ async function launch() {
   return { ws, send, listeners };
 }
 
-const LESSON = (id) => ({ id, url: `${PATHS.opendefi.home}#${id}`, title: { en: `Lesson ${id}`, zh: `課 ${id}` }, label: 'primary', checked: '2026-01-02', sources: [{ url: 'https://example.org/a', title: 'Source' }] });
+const LESSON = (id, on = 'opendefi') => ({ id, url: `${PATHS[on].home}#${id}`, title: { en: `Lesson ${id}`, zh: `課 ${id}` }, label: 'primary', checked: '2026-01-02', sources: [{ url: 'https://example.org/a', title: 'Source' }] });
 const LESSONS = { format: PATHS.opendefi.format, lessons: [LESSON('alpha'), LESSON('beta')] };
+const META = (...ids) => ({ format: PATHS.openmetaphysics.format, lessons: ids.map((id) => LESSON(id, 'openmetaphysics')) });
+const both = (...ids) => (url) => (url === PATHS.openmetaphysics.url ? META(...ids) : LESSONS);
 
-// One tab with its own empty storage. `lessons()` answers the OpenDeFi file (null = connection refused).
+// One tab with its own empty storage. `lessons(url)` answers a path's lesson file (null = connection refused).
 async function open(t, url, { width = 390, saved, reduced = false, lessons = () => LESSONS } = {}) {
   const { browserContextId } = await cdp.send('Target.createBrowserContext');
   t.after(() => cdp.send('Target.disposeBrowserContext', { browserContextId }));
@@ -96,14 +103,14 @@ async function open(t, url, { width = 390, saved, reduced = false, lessons = () 
     if (method === 'Runtime.exceptionThrown') errors.push(params.exceptionDetails.exception?.description || params.exceptionDetails.text);
     if (method !== 'Fetch.requestPaused') return;
     asked.push(params.request.url);
-    const file = lessons();
+    const file = lessons(params.request.url);
     const { requestId } = params;
     (file ? send('Fetch.fulfillRequest', { requestId, responseCode: 200, body: Buffer.from(JSON.stringify(file)).toString('base64'),
       responseHeaders: [{ name: 'access-control-allow-origin', value: '*' }, { name: 'content-type', value: 'application/json' }] })
       : send('Fetch.failRequest', { requestId, errorReason: 'ConnectionRefused' })).catch(() => {}); // the tab may be gone
   });
   await send('Runtime.enable'); await send('Page.enable');
-  await send('Fetch.enable', { patterns: [{ urlPattern: `${PATHS.opendefi.home}*` }] });
+  await send('Fetch.enable', { patterns: Object.values(PATHS).map((x) => ({ urlPattern: `${x.home}*` })) });
   await send('Emulation.setDeviceMetricsOverride', { width, height: 800, deviceScaleFactor: 1, mobile: false });
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: reduced ? 'reduce' : 'no-preference' }] });
   if (saved) await send('Page.addScriptToEvaluateOnNewDocument', { source: `if (!localStorage.getItem('${KEY}')) localStorage.setItem('${KEY}', ${JSON.stringify(JSON.stringify(saved))})` });
@@ -136,9 +143,17 @@ async function open(t, url, { width = 390, saved, reduced = false, lessons = () 
     for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, ...at, button: 'left', clickCount: 1 });
   };
   const type = (text) => send('Input.insertText', { text });
+  // Types only once the field has the focus: a page still scrolling to a linked lesson can move it from under the tap.
+  const write = async (find, text) => {
+    for (let n = 0; n < 5; n++) {
+      await tap(find);
+      if (await js(`document.activeElement === ${find}`)) return type(text);
+    }
+    assert.fail(`never got the focus: ${find}`);
+  };
   const goto = async (u) => { await send('Page.navigate', { url: ORIGIN + u }); };
   await goto(url);
-  return { js, until, tap, type, send, goto, errors, asked, saved: (k = KEY) => js(`JSON.parse(localStorage.getItem('${k}'))`) };
+  return { js, until, tap, write, send, goto, errors, asked, saved: (k = KEY) => js(`JSON.parse(localStorage.getItem('${k}'))`) };
 }
 
 const S = (s) => JSON.stringify(s);
@@ -172,6 +187,24 @@ test('build: both pages, the canon DB and every file they load are in dist, with
     for (const ext of ['.js', '.css']) assert.ok(files.some((f) => f.startsWith('/assets/') && f.endsWith(ext)), `${page} loads a built ${ext}`);
     for (const f of files.filter((x) => x !== '/')) assert.ok(fs.existsSync(path.join(DIST, f)), `${page} → ${f}`);
   }
+});
+
+// The service worker saves exactly this list; a file it misses, or one that is not there, is a page that does not open offline.
+test('offline list: every file of the real build is on it, and every address on it answers with that file', async () => {
+  const list = JSON.parse(/DAWN_OFFLINE = (\[[\s\S]*?\]);/.exec(fs.readFileSync(path.join(DIST, 'sw.js'), 'utf8'))[1]);
+  const own = list.filter((u) => u.startsWith('/')), shared = list.filter((u) => !u.startsWith('/'));
+  for (const u of own) {
+    const r = await fetch(ORIGIN + u);
+    assert.equal(r.status, 200, u);
+    if (/\.(js|css|json)$/.test(u)) assert.doesNotMatch(r.headers.get('content-type'), /html/, u);
+  }
+  for (const u of ['/', '/canon/', '/canon/canon.json']) assert.ok(own.includes(u), u);
+  for (const page of ['index.html', 'canon/index.html']) {
+    const html = fs.readFileSync(path.join(DIST, page), 'utf8');
+    for (const f of shellFiles(html)) assert.ok(own.includes(f), `${page} → ${f}`);
+    for (const [, u] of html.matchAll(/<script[^>]* src="(https:[^"]+)"/g)) assert.ok(shared.includes(u), `${page} → ${u}`);
+  }
+  for (const f of fs.readdirSync(path.join(DIST, 'assets'))) assert.ok(own.includes(`/assets/${f}`), f);
 });
 
 test('deploy live check compares the real bundle, not only the HTML shell', async () => {
@@ -260,8 +293,7 @@ browser('teach-back link: opens and focuses its lesson; typed words and a claim 
   const p = await open(t, `/${hashFor('opendefi', 'beta')}`);
   await p.until(`document.activeElement?.closest('#tb-beta') && document.activeElement.getAttribute('aria-expanded') === 'true'`, 'the linked lesson is open and focused');
   assert.equal(await p.js(`document.getElementById('tb-body-alpha').hidden`), true);
-  await p.tap(`document.querySelector('#tb-beta textarea')`);
-  await p.type('in my own words');
+  await p.write(`document.querySelector('#tb-beta textarea')`, 'in my own words');
   await p.tap(byText('#tb-beta button', UI.en.claim));
   await p.until(`document.querySelector('.tb-count').textContent === ${S(UI.en.count(1, 2))}`);
   assert.deepEqual((await p.saved(TB_KEY)).paths.opendefi, { beta: { words: 'in my own words', claimed: true } });
@@ -284,6 +316,66 @@ browser('teach-back offline: an alert with a way out, and Try again recovers', a
   assert.deepEqual(p.errors, []);
 });
 
+browser('reset: the claims of both teach-back paths go, the words in both stay', async (t) => {
+  const p = await open(t, '/', { lessons: both('gamma') });
+  for (const [id, lesson] of [['opendefi', 'alpha'], ['openmetaphysics', 'gamma']]) {
+    await p.tap(byText(`#teachback-${id} button`, UI.en.open(PATHS[id].name)));
+    await p.tap(`document.querySelector('#tb-${lesson} .tb-row')`);
+    await p.write(`document.querySelector('#tb-${lesson} textarea')`, `words on ${lesson}`);
+    await p.tap(byText(`#tb-${lesson} button`, UI.en.claim));
+    await p.until(`document.querySelector('#tb-${lesson} .tb-mark')`);
+  }
+  const want = (claimed) => ({ opendefi: { alpha: { words: 'words on alpha', claimed } }, openmetaphysics: { gamma: { words: 'words on gamma', claimed } } });
+  assert.deepEqual((await p.saved(TB_KEY)).paths, want(true), 'the second path did not erase the first');
+  await p.tap(byText('button', I18N.en.reset));
+  await p.until(`!document.querySelector('.tb-mark')`);
+  assert.deepEqual((await p.saved(TB_KEY)).paths, want(false));
+  assert.deepEqual(p.errors, []);
+});
+
+browser('teach-back: a link opens the lesson of its own path when the other path has a lesson with the same id', async (t) => {
+  const p = await open(t, '/', { lessons: both('alpha') });
+  await p.tap(byText('#teachback-opendefi button', UI.en.open(PATHS.opendefi.name)));
+  await p.until(`document.querySelector('#teachback-opendefi .tb-row')`);
+  await p.js(`void (location.hash = ${S(hashFor('openmetaphysics', 'alpha'))})`);
+  await p.until(`document.activeElement?.matches('.tb-row')`, 'a lesson row has the focus');
+  assert.equal(await p.js(`document.activeElement.closest('section').id`), 'teachback-openmetaphysics');
+}, { todo: 'BUG: TeachBackCard.svelte ids are tb-<lesson id> without the path, so two paths that share a lesson id put the id on the page twice and TeachBack.svelte follow() goes to the first. No shared id in the live files on 2027-01-01' });
+
+browser('theme: dark first; a tap turns the page cream, and the choice holds after a reload and on the Canon page', async (t) => {
+  const p = await open(t, '/');
+  const paper = () => p.js(`getComputedStyle(document.documentElement).backgroundColor`);
+  const theme = (v) => `document.documentElement.dataset.theme === '${v}' && document.querySelector('.theme-switch svg')`;
+  await p.until(theme('dark'));
+  const dark = await paper();
+  await p.tap(`document.querySelector('.theme-switch')`);
+  await p.until(theme('light'));
+  const light = await paper();
+  assert.notEqual(light, dark, 'the page itself changes colour, not only the attribute');
+  assert.equal(await p.js(`document.querySelector('.theme-switch').getAttribute('aria-label')`), I18N.en.toDark);
+  for (const url of ['/?again', '/canon/']) {
+    await p.goto(url);
+    await p.until(`location.pathname + location.search === '${url}' && ${theme('light')}`, `${url} is light`);
+    assert.equal(await paper(), light, url);
+  }
+  await p.tap(`document.querySelector('.theme-switch')`);
+  await p.until(theme('dark'), 'the Canon page switches too');
+  assert.equal(await paper(), dark);
+  assert.deepEqual(p.errors, []);
+});
+
+for (const [name, url, ready] of [
+  ['learner page', `/${hashFor('opendefi', 'alpha')}`, `document.querySelector('#tb-alpha .tb-body:not([hidden])')`],
+  ['Canon Explorer', '/canon/', `document.querySelector('#main .card')`],
+]) browser(`${name}: a screen reader has a name for every control and picture`, async (t) => {
+  const p = await open(t, url);
+  await p.until(ready);
+  const { nodes } = await p.send('Accessibility.getFullAXTree');
+  const controls = nodes.filter((n) => !n.ignored && /^(button|link|textbox|searchbox|combobox|checkbox|spinbutton|image|Date)$/.test(n.role?.value));
+  assert.ok(controls.length > 10, `controls found: ${controls.length}`);
+  assert.deepEqual(controls.filter((n) => !n.name?.value?.trim()).map((n) => `${n.role.value} ${JSON.stringify(n.properties)}`), []);
+});
+
 browser('Canon Explorer: boots from the built DB; search, facet, tab, record and Reset work by hand', async (t) => {
   const DB = JSON.parse(fs.readFileSync(path.join(DIST, 'canon/canon.json'), 'utf8'));
   const p = await open(t, '/canon/', { width: 1200 });
@@ -296,8 +388,7 @@ browser('Canon Explorer: boots from the built DB; search, facet, tab, record and
   await p.until(`document.querySelectorAll('table.raw tbody tr').length === ${inHall}`);
   await p.tap(`document.querySelector('table.raw tbody a')`);
   await p.until(`document.querySelector('article.record h1')`);
-  await p.tap(`document.getElementById('q')`);
-  await p.type('zzzz-no-such-card');
+  await p.write(`document.getElementById('q')`, 'zzzz-no-such-card');
   await p.until(`${shown} === 0 && !document.querySelector('article.record')`, 'a search leaves the record');
   await p.tap(`document.getElementById('reset')`);
   await p.until(`${shown} === ${DB.tables.cards.length}`);

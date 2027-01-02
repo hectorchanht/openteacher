@@ -151,7 +151,7 @@ test('progress: unreadable data is never overwritten, blocked storage never thro
   assert.deepEqual(parseSaved(null), { v: 1, paths: {} });
 });
 
-test('progress: two open tabs do not erase each other\'s words', { todo: 'BUG: teachback.js openProgress() reads storage once and save() writes its whole copy back, so the last tab to save deletes what the other tab saved' }, () => {
+test('progress: two open tabs do not erase each other\'s words', () => {
   const ls = memory();
   const a = openProgress(ls), b = openProgress(ls);
   a.set('opendefi', 'alpha', { words: 'long explanation' });

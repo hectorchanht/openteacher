@@ -228,9 +228,7 @@ test('a lesson link followed while the "Open the path" button is loading is not 
   assert.equal(tb.openId, 'beta');
 });
 
-test('two tabs: saving in one does not erase what the other saved', {
-  todo: 'BUG: src/lib/teachback.js openProgress() keeps one snapshot from page load and writes it back whole, so the last tab to save erases the other tab\'s words',
-}, async () => {
+test('two tabs: saving in one does not erase what the other saved', async () => {
   const a = await mount();
   await a.load();
   const b = await mount();

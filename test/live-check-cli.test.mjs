@@ -20,7 +20,7 @@ const servers = [];
 after(() => { servers.forEach((s) => s.close()); rmSync(out, { recursive: true, force: true }); });
 async function origin(files) {
   const s = createServer((q, r) => {
-    const body = files[q.url];
+    const body = files[new URL(q.url, 'http://x').pathname]; // the check asks under a throwaway query first
     r.writeHead(body === undefined ? 404 : 200, { connection: 'close' });
     r.end(body);
   });
