@@ -7,32 +7,9 @@
 // from its own location, which makes the copy self-contained.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import os from 'node:os';
+import { sandbox } from './helpers/canon-sandbox.mjs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { spawnSync } from 'node:child_process';
 import { sourceType, declaresLabels } from '../canon/lib.mjs';
-
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-
-function sandbox() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'canon-ingest-'));
-  fs.cpSync(path.join(ROOT, 'canon'), path.join(dir, 'canon'), { recursive: true });
-  fs.cpSync(path.join(ROOT, 'public/canon'), path.join(dir, 'public/canon'), { recursive: true });
-  // manifest rows also point outside canon/ (docs/pedagogy/*.md): copy every such file
-  for (const r of JSON.parse(fs.readFileSync(path.join(ROOT, 'canon/manifest.json'), 'utf8')).sources)
-    if (!r.path.startsWith('canon/')) { fs.mkdirSync(path.dirname(path.join(dir, r.path)), { recursive: true }); fs.copyFileSync(path.join(ROOT, r.path), path.join(dir, r.path)); }
-  const run = (...args) => {
-    const r = spawnSync('node', [path.join(dir, 'canon/ingest.mjs'), ...args], { cwd: dir, encoding: 'utf8' });
-    return { code: r.status, out: r.stdout, err: r.stderr };
-  };
-  const read = f => fs.readFileSync(path.join(dir, f), 'utf8');
-  const json = f => JSON.parse(read(f));
-  const write = (f, s) => { fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true }); fs.writeFileSync(path.join(dir, f), s); return path.join(dir, f); };
-  const done = () => fs.rmSync(dir, { recursive: true, force: true });
-  return { dir, run, read, json, write, done };
-}
 
 const FIXTURE = (n, tag = 'x') => `# Fixture ${tag}\n\n` +
   Array.from({ length: n }, (_, i) => `## 卡 ${i + 1} — card ${tag}${i + 1}\n**【已核實】** 香港｜來源：https://www.gov.hk/${tag}/${i + 1}\n`).join('\n');
